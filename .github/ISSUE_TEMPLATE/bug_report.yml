@@ -40,13 +40,16 @@ body:
       options:
         - Ping
         - Multi-Ping
+        - TCP Ping
         - Traceroute
         - Subnet Sweep
         - Subnet Calc
         - IP Info
         - DNS Lookup
+        - SSL Inspector
         - Port Scanner
         - Latency Guide
+        - Hana's Favs
         - Other / Not sure
     validations:
       required: false

@@ -104,6 +104,7 @@ export default defineConfig({
         'src/utils/tcpPingStats.js',
         'src/utils/certExpiry.js',
         'src/lib/networkInterfaceParse.js',
+        'src/lib/certChain.js',
         // export.js deliberately NOT listed — only ~1/13 functions are
         // tested, so an 80% threshold against the whole file would be
         // dishonest. Add it back once the other 11 functions are refactored

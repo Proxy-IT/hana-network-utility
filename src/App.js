@@ -10,6 +10,7 @@ import LatencyGuide from './components/LatencyGuide';
 import IpInfo from './components/IpInfo';
 import About from './components/About';
 import DnsLookup from './components/DnsLookup';
+import SslInspector from './components/SslInspector';
 import PortScanner from './components/PortScanner';
 import UsefulLinks from './components/UsefulLinks';
 import Disclaimer, { hasAccepted } from './components/Disclaimer';
@@ -57,6 +58,7 @@ export default function App() {
       case 'subnet':    return <SubnetCalc />;
       case 'ipinfo':    return <IpInfo />;
       case 'dns':       return <DnsLookup />;
+      case 'ssl':       return <SslInspector />;
       case 'ports':     return <PortScanner />;
       case 'latency':   return <LatencyGuide />;
       case 'links':     return <UsefulLinks />;

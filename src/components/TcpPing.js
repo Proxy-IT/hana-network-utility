@@ -1,11 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { classifyLatency } from '../utils/latency';
-import { classifyCertExpiry } from '../utils/certExpiry';
 import { computeTcpPingStats } from '../utils/tcpPingStats';
-import {
-  exportTcpPingTxt, exportTcpPingCsv,
-  countCertReminders, exportCertRemindersIcs,
-} from '../utils/export';
+import { exportTcpPingTxt, exportTcpPingCsv } from '../utils/export';
 import { validateHost, validatePorts, validateTcpPingTimeout, validatePingCount } from '../lib/validate';
 import Instructions from './Instructions';
 import ExportBar from './ExportBar';
@@ -41,9 +37,13 @@ export const defaultTcpPingState = {
   host: '', port: '443', timeoutMs: '2000', useTls: false,
   continuous: false, count: '10',
   running: false, errorMsg: null,
-  // { seq, status, dnsMs, connectMs, tlsMs, totalMs, error, certValidTo,
-  //   certDaysRemaining, certSubjectCN, certIssuerCN, certSubjectAltName }
-  //   — capped at MAX_ATTEMPTS
+  // { seq, status, dnsMs, connectMs, tlsMs, totalMs, error, tlsProtocol,
+  //   certValidTo, certDaysRemaining, certSubjectCN, certIssuerCN,
+  //   certSubjectAltName } — capped at MAX_ATTEMPTS.
+  //
+  // The cert fields are still collected even though TCP Ping no longer displays
+  // them: the exports continue to carry the cert columns, so removing them would
+  // break anyone parsing those files by column position.
   attempts: [],
 };
 
@@ -51,16 +51,18 @@ function capAttempts(arr) {
   return arr.length > MAX_ATTEMPTS ? arr.slice(arr.length - MAX_ATTEMPTS) : arr;
 }
 
-// Cert expiry is a point-in-time property of the server, not a stat to
-// average — the summary card shows the MOST RECENT successful attempt's
-// cert, not an aggregate. Backward scan, since this would otherwise run
-// every render against up to MAX_ATTEMPTS entries in continuous mode.
-// Checks certValidTo (not certDaysRemaining) — a cert with a valid_to string
-// Node's Date.parse couldn't interpret still has a raw date worth showing,
-// even without a numeric day count or color-coded badge for it.
-function mostRecentCert(attempts) {
+// The negotiated protocol is a property of the connection, not a stat to
+// average — this reports the MOST RECENT successful attempt's, not an
+// aggregate. Backward scan, since it would otherwise run every render against
+// up to MAX_ATTEMPTS entries in continuous mode.
+//
+// Certificate detail deliberately does NOT live here any more: TCP Ping answers
+// "how fast is this connection", SSL Inspector answers "is this certificate
+// correct". The attempt records still carry the cert fields, because the TCP
+// Ping exports continue to include them.
+function mostRecentProtocol(attempts) {
   for (let i = attempts.length - 1; i >= 0; i--) {
-    if (attempts[i].status === 'success' && attempts[i].certValidTo != null) return attempts[i];
+    if (attempts[i].status === 'success' && attempts[i].tlsProtocol) return attempts[i].tlsProtocol;
   }
   return null;
 }
@@ -89,7 +91,11 @@ function fakeAttempt(seq, useTls) {
           certDaysRemaining: null, certValidTo: null, certSubjectCN: null,
           certIssuerCN: null, certSubjectAltName: null,
         };
-    return { seq, status: 'success', dnsMs, connectMs, tlsMs, totalMs, error: null, ...certFields };
+    return {
+      seq, status: 'success', dnsMs, connectMs, tlsMs, totalMs, error: null,
+      tlsProtocol: useTls ? 'TLSv1.3' : null,
+      ...certFields,
+    };
   }
   if (r < 0.90) return { seq, status: 'timeout',     dnsMs, connectMs: null, tlsMs: null, totalMs: null, error: 'Connection timed out' };
   if (r < 0.96) return { seq, status: 'refused',     dnsMs, connectMs: null, tlsMs: null, totalMs: null, error: 'Connection refused' };
@@ -185,46 +191,10 @@ export default function TcpPing({ state, setState }) {
     setState(prev => ({ ...prev, attempts: [], errorMsg: null, running: false }));
   }
 
-  // The export rebuilds against a fresh clock, so it can legitimately come back
-  // with nothing even though the button was showing a count — a cert can cross
-  // below three days, or UTC midnight can pass, between render and click.
-  // Previously that path returned silently: no file, no error, no change on
-  // screen. Now it says what happened instead of appearing to do nothing.
-  function exportReminders() {
-    const result = exportCertRemindersIcs({
-      host: state.host,
-      certValidTo:        certAttempt.certValidTo,
-      certSubjectCN:      certAttempt.certSubjectCN,
-      certIssuerCN:       certAttempt.certIssuerCN,
-      certSubjectAltName: certAttempt.certSubjectAltName,
-    });
-    if (result.count === 0) {
-      set({
-        errorMsg: result.reason === 'unparseable'
-          ? 'Certificate expiry date couldn’t be read, so no reminders were created.'
-          : 'This certificate is now too close to expiry to schedule reminders — renew it instead.',
-      });
-    }
-  }
-
-  const stats       = computeTcpPingStats(state.attempts);
-  const latInfo     = stats.avg != null ? classifyLatency(stats.avg) : null;
-  const hasData     = state.attempts.length > 0;
-  const certAttempt = state.useTls ? mostRecentCert(state.attempts) : null;
-  const certInfo    = certAttempt ? classifyCertExpiry(certAttempt.certDaysRemaining) : null;
-
-  // What the .ics export would produce, so the button's label comes from the
-  // same date logic that writes the file — never from certDaysRemaining, which
-  // is computed at probe time and can disagree by a day at boundaries.
-  //
-  // Computed fresh each render rather than memoized: the cheap path does no
-  // string building, and a memo would freeze this against a stale clock, which
-  // is exactly how the label came to promise a download that then produced
-  // nothing. `reason` also tells the two zero cases apart, so the component
-  // doesn't need to re-parse the expiry date itself.
-  const certReminders = certAttempt
-    ? countCertReminders({ certValidTo: certAttempt.certValidTo })
-    : null;
+  const stats    = computeTcpPingStats(state.attempts);
+  const latInfo  = stats.avg != null ? classifyLatency(stats.avg) : null;
+  const hasData  = state.attempts.length > 0;
+  const protocol = state.useTls ? mostRecentProtocol(state.attempts) : null;
 
   return (
     <div style={s.wrap}>
@@ -301,24 +271,6 @@ export default function TcpPing({ state, setState }) {
           onExportTxt={() => exportTcpPingTxt({ host: state.host, port: state.port, useTls: state.useTls, attempts: state.attempts, stats })}
           onExportCsv={() => exportTcpPingCsv({ host: state.host, port: state.port, useTls: state.useTls, attempts: state.attempts, stats })}
         />
-        {/* Calendar reminders are about the certificate, not the attempt log —
-            hence a separate control rather than a third format in ExportBar. */}
-        {certReminders && certReminders.count > 0 && (
-          <button style={s.icsBtn}
-            title={`Adds ${certReminders.count} all-day reminder${certReminders.count === 1 ? '' : 's'} (${certReminders.leadDays.join(', ')} days before expiry) to your calendar`}
-            onClick={exportReminders}>
-            🗓 Calendar reminders ({certReminders.count})
-          </button>
-        )}
-        {certReminders && certReminders.reason === 'expired' && (
-          <span style={s.icsUrgent}>⚠ Certificate has already expired — renew now.</span>
-        )}
-        {certReminders && certReminders.reason === 'too-soon' && (
-          <span style={s.icsUrgent}>⚠ Expires too soon to schedule reminders — renew now.</span>
-        )}
-        {certReminders && certReminders.reason === 'unparseable' && (
-          <span style={s.icsNote}>Certificate expiry date couldn’t be read.</span>
-        )}
         {hasData && !state.running && (
           <button style={s.clearBtn} onClick={clear}>✕ Clear</button>
         )}
@@ -332,12 +284,9 @@ export default function TcpPing({ state, setState }) {
           <StatCard label="Jitter" value={stats.jitter != null ? `${stats.jitter} ms` : '—'} />
           <StatCard label="Sent / Lost" value={`${stats.sent} / ${stats.lost}`} sub={`${stats.loss}% loss`} color={stats.lost > 0 ? '#FF4B6A' : '#00FF9C'} />
           <StatCard label="Longest Fail Streak" value={stats.longestFailStreak} color={stats.longestFailStreak > 0 ? '#FFB020' : '#00FF9C'} />
-          {certAttempt && (
-            <StatCard label="TLS Cert Expires"
-              value={certAttempt.certDaysRemaining == null ? '—' : certAttempt.certDaysRemaining < 0 ? 'Expired' : `${certAttempt.certDaysRemaining}d`}
-              sub={certAttempt.certValidTo ? `Expires ${new Date(certAttempt.certValidTo).toLocaleDateString()}` : undefined}
-              color={certInfo?.color} badge={certInfo?.tier}
-              title={[certAttempt.certSubjectCN && `Subject: ${certAttempt.certSubjectCN}`, certAttempt.certIssuerCN && `Issuer: ${certAttempt.certIssuerCN}`].filter(Boolean).join('\n') || undefined} />
+          {protocol && (
+            <StatCard label="TLS Protocol" value={protocol}
+              title="The protocol version this connection negotiated. For certificate detail — expiry, issuer, chain and trust — use SSL Inspector." />
           )}
         </div>
       )}
@@ -363,10 +312,9 @@ export default function TcpPing({ state, setState }) {
                 <span style={s.logSeq}>#{a.seq}</span>
                 <span style={{ color: STATUS_COLOR[a.status], minWidth: 96 }}>{STATUS_LABEL[a.status]}</span>
                 {a.status === 'success'
-                  ? <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8892A4' }}
-                      title={[a.certSubjectCN && `Subject: ${a.certSubjectCN}`, a.certIssuerCN && `Issuer: ${a.certIssuerCN}`].filter(Boolean).join('\n') || undefined}>
+                  ? <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8892A4' }}>
                       DNS {a.dnsMs}ms · Connect {a.connectMs}ms{a.tlsMs != null ? ` · TLS ${a.tlsMs}ms` : ''} · Total {a.totalMs}ms
-                      {a.certDaysRemaining != null ? ` · Cert ${a.certDaysRemaining}d` : (a.certValidTo ? ' · Cert (date unparsed)' : '')}
+                      {a.tlsProtocol ? ` · ${a.tlsProtocol}` : ''}
                     </span>
                   : <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#3D4D65' }}>{a.error}</span>
                 }
@@ -478,7 +426,4 @@ const s = {
   errorBannerMsg: { flex: 1, fontSize: 12, color: '#FF4B6A', fontFamily: 'JetBrains Mono, monospace' },
   errorBannerClose: { background: 'transparent', border: 'none', color: '#FF4B6A', cursor: 'pointer', fontSize: 14, padding: '0 4px', fontFamily: 'Inter, sans-serif' },
   clearBtn: { background: 'rgba(255,75,106,0.08)', border: '1px solid rgba(255,75,106,0.25)', color: '#FF4B6A', borderRadius: 6, padding: '6px 14px', fontSize: 11, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' },
-  icsBtn: { background: 'rgba(0,212,255,0.08)', border: '1px solid rgba(0,212,255,0.25)', color: '#00D4FF', borderRadius: 6, padding: '6px 14px', fontSize: 11, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' },
-  icsUrgent: { fontSize: 11, color: '#FF4B6A', fontFamily: 'JetBrains Mono, monospace' },
-  icsNote: { fontSize: 11, color: '#8892A4', fontFamily: 'JetBrains Mono, monospace' },
 };

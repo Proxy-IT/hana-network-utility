@@ -97,6 +97,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // DNS Lookup
   dnsLookup: (opts) => ipcRenderer.invoke('dns-lookup', opts),
 
+  // SSL Inspector — one-shot, so invoke rather than a start/stop stream pair
+  sslInspect: (opts) => ipcRenderer.invoke('ssl-inspect', opts),
+
   // Port Scanner
   startPortScan:          (opts) => ipcRenderer.send('portscan-start', opts),
   stopPortScan:           ()     => ipcRenderer.send('portscan-stop'),

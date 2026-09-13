@@ -28,6 +28,7 @@ const TAB_GROUPS = [
     title: 'Lookup',
     tabs: [
       { id: 'dns',       label: 'DNS Lookup',    icon: '◈' },
+      { id: 'ssl',       label: 'SSL Inspector', icon: '⛨' },
       { id: 'ipinfo',    label: 'IP Info',       icon: '⊕' },
     ],
   },

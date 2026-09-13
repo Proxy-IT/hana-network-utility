@@ -1,5 +1,7 @@
 // ── Export utilities ──────────────────────────────────────────────────────────
 
+import { buildFindings, classifyChain } from '../lib/certChain.js';
+
 /**
  * Serialize one value into a safe CSV cell.
  *
@@ -410,11 +412,18 @@ function formatExpiryDisplay(d) {
   return `${ICS_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}, ${h}:${min} ${ampm} UTC`;
 }
 
+// Split a raw SAN string into entries on real entry boundaries. Shared by the
+// calendar description (which truncates) and the SSL Inspector exports (which
+// list every entry) so the boundary rule is defined once.
+function splitSanEntries(raw) {
+  if (!raw) return [];
+  return String(raw).split(SAN_ENTRY_BOUNDARY).map(s => s.trim()).filter(Boolean);
+}
+
 // SAN is unbounded and attacker-controlled (shared certs can list hundreds of
 // names), so only the first few reach the description.
 function formatSanList(raw) {
-  if (!raw) return null;
-  const entries = String(raw).split(SAN_ENTRY_BOUNDARY).map(s => s.trim()).filter(Boolean);
+  const entries = splitSanEntries(raw);
   if (entries.length === 0) return null;
   const shown = entries.slice(0, ICS_MAX_SAN_SHOWN);
   const extra = entries.length - shown.length;
@@ -735,6 +744,104 @@ export function exportScanTxt({ host, results }) {
 export function exportScanCsv({ host, results }) {
   const csv = toCsv(buildPortScanCsvRows({ host, results }));
   downloadFile(`portscan_${host}_${timestamp()}.csv`, csv, 'text/csv');
+}
+
+// ── SSL INSPECTOR exports ─────────────────────────────────────────────────────
+
+export function buildSslReport(result) {
+  if (!result || !result.cert) return '';
+  const ts   = new Date().toLocaleString();
+  const cert = result.cert;
+  const lines = [
+    '========================================',
+    '  Hana - Network Utility',
+    '  SSL Inspector Report',
+    '========================================',
+    `Target     : ${result.host}:${result.port}`,
+    `Protocol   : ${result.protocol || '—'}`,
+    `Timestamp  : ${ts}`,
+    '',
+    '--- Certificate ---',
+    `Subject    : ${cert.subjectCN || '—'}`,
+    `Issuer     : ${cert.issuerCN || '—'}`,
+    `Valid From : ${cert.validFrom || '—'}`,
+    `Valid To   : ${cert.validTo || '—'}`,
+    `Days Left  : ${cert.daysRemaining != null ? cert.daysRemaining : '—'}`,
+    `Serial     : ${cert.serialNumber || '—'}`,
+    `SHA-256    : ${cert.fingerprint256 || '—'}`,
+  ];
+
+  const sans = splitSanEntries(cert.subjectAltName);
+  if (sans.length) {
+    lines.push('', `--- Subject Alternative Names (${sans.length}) ---`, ...sans);
+  }
+
+  if (result.extended) {
+    const findings = buildFindings(result.extended);
+    if (findings.length) {
+      lines.push('', '--- Findings ---');
+      findings.forEach(f => {
+        const tag = f.status === 'pass' ? 'PASS' : f.status === 'fail' ? 'FAIL' : 'INFO';
+        lines.push(`[${tag}] ${String(f.label).padEnd(9)} ${f.detail}`);
+      });
+    }
+
+    const chain = result.extended.chain || [];
+    if (chain.length) {
+      const info = classifyChain(chain, result.extended.authorizationError);
+      lines.push('', `--- Chain (${chain.length}) ---`, info.label, '');
+      chain.forEach((link, i) => {
+        lines.push(`${i + 1}. ${link.subjectCN || '—'}`);
+        lines.push(`   issued by : ${link.issuerCN || '—'}`);
+        lines.push(`   valid to  : ${link.validTo || '—'}`);
+      });
+    }
+  }
+
+  return lines.join('\n');
+}
+
+// A single inspection is one record, not a table of them, so the CSV is
+// field/value rather than one row per certificate — that is what actually
+// imports usefully into a spreadsheet for a single host.
+export function buildSslCsvRows(result) {
+  if (!result || !result.cert) return [['Field', 'Value', 'Host', 'Port', 'Timestamp']];
+  const ts   = new Date().toLocaleString();
+  const cert = result.cert;
+  const host = result.host;
+  const port = result.port;
+  const rows = [['Field', 'Value', 'Host', 'Port', 'Timestamp']];
+  const add  = (field, value) => rows.push([field, value ?? '', host, port, ts]);
+
+  add('Protocol',        result.protocol);
+  add('Subject_CN',      cert.subjectCN);
+  add('Issuer_CN',       cert.issuerCN);
+  add('Issuer_O',        cert.issuerO);
+  add('Valid_From',      cert.validFrom);
+  add('Valid_To',        cert.validTo);
+  add('Days_Remaining',  cert.daysRemaining);
+  add('Serial_Number',   cert.serialNumber);
+  add('Fingerprint_SHA256', cert.fingerprint256);
+  splitSanEntries(cert.subjectAltName).forEach((n, i) => add(`SAN_${i + 1}`, n));
+
+  if (result.extended) {
+    buildFindings(result.extended).forEach(f => add(`Finding_${f.label}`, `${f.status.toUpperCase()}: ${f.detail}`));
+    (result.extended.chain || []).forEach((link, i) => {
+      add(`Chain_${i + 1}_Subject`,  link.subjectCN);
+      add(`Chain_${i + 1}_Issuer`,   link.issuerCN);
+      add(`Chain_${i + 1}_Valid_To`, link.validTo);
+    });
+  }
+
+  return rows;
+}
+
+export function exportSslTxt(result) {
+  downloadFile(`ssl_${result?.host || 'host'}_${timestamp()}.txt`, buildSslReport(result));
+}
+
+export function exportSslCsv(result) {
+  downloadFile(`ssl_${result?.host || 'host'}_${timestamp()}.csv`, toCsv(buildSslCsvRows(result)), 'text/csv');
 }
 
 // ── SUBNET SWEEP exports ──────────────────────────────────────────────────────

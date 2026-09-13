@@ -32,6 +32,13 @@ export const LINK_CATEGORIES = [
         domain: 'crt.sh',
         desc: 'Search Certificate Transparency logs to see every certificate ever issued for a domain.',
       },
+      {
+        name: 'badssl.com',
+        provider: 'badssl.com',
+        url: 'https://badssl.com/',
+        domain: 'badssl.com',
+        desc: 'Deliberately broken TLS endpoints — expired, self-signed, wrong host, untrusted root, incomplete chain. Useful for checking how a client reacts to a bad certificate.',
+      },
     ],
   },
   {

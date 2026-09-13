@@ -3,6 +3,9 @@ const path = require('path');
 const { exec, spawn } = require('child_process');
 const os = require('os');
 const updater = require('./updater');
+// TLS inspection lives in its own standard-library-only module so it can be run
+// directly under plain Node against real servers, instead of only through the app.
+const { inspectCertificate, capSanString, classifyTcpError } = require('./sslInspect');
 
 function createWindow() {
   const isDev = !app.isPackaged;
@@ -917,13 +920,6 @@ ipcMain.on('subnet-sweep-list-start', (event, { ips }) => {
 // src/lib/__tests__/mainValidatorParity.test.js for why main.js doesn't
 // require() the ESM lib files directly (CommonJS/ESM boundary; deliberately
 // deferred unification). Keep the two in sync.
-function classifyTcpError(err) {
-  const code = err && err.code;
-  if (code === 'ECONNREFUSED') return 'refused';
-  if (code === 'ECONNRESET')   return 'reset';
-  if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'EHOSTDOWN') return 'unreachable';
-  return 'error';
-}
 
 let tcpPingActive     = false;
 let tcpPingTimer      = null;
@@ -1089,6 +1085,12 @@ ipcMain.on('tcpping-start', (event, { host, port, count, timeoutMs, tls: useTls 
           // feeds into any trust decision (rejectUnauthorized stays false,
           // unchanged), it's informational display only, same spirit as
           // the TLS timing itself.
+          // Negotiated protocol belongs to the timing story — it's the "what did
+          // we actually speak" that goes with "how long did it take". Full
+          // certificate correctness lives in SSL Inspector, not here.
+          let tlsProtocol = null;
+          try { tlsProtocol = tlsSocket.getProtocol() || null; } catch {}
+
           let certValidTo = null, certDaysRemaining = null, certSubjectCN = null,
               certIssuerCN = null, certSubjectAltName = null;
           try {
@@ -1110,15 +1112,7 @@ ipcMain.on('tcpping-start', (event, { host, port, count, timeoutMs, tls: useTls 
               // a fixed offset can leave a fragment like "DNS:parti", which
               // then renders in the UI and in calendar reminders as though it
               // were a real hostname.
-              if (typeof cert.subjectaltname === 'string') {
-                let san = cert.subjectaltname;
-                if (san.length > 4096) {
-                  san = san.slice(0, 4096);
-                  const lastBoundary = san.lastIndexOf(',');
-                  if (lastBoundary > 0) san = san.slice(0, lastBoundary);
-                }
-                certSubjectAltName = san;
-              }
+              certSubjectAltName = capSanString(cert.subjectaltname);
             }
           } catch {
             // Defensive only — getPeerCertificate() shouldn't throw post-handshake.
@@ -1126,7 +1120,7 @@ ipcMain.on('tcpping-start', (event, { host, port, count, timeoutMs, tls: useTls 
 
           finish({
             status: 'success', connectMs: parseFloat(connectMs.toFixed(2)), tlsMs: parseFloat(tlsMs.toFixed(2)),
-            totalMs: parseFloat((dnsMs + connectMs + tlsMs).toFixed(2)), error: null,
+            totalMs: parseFloat((dnsMs + connectMs + tlsMs).toFixed(2)), error: null, tlsProtocol,
             certValidTo, certDaysRemaining, certSubjectCN, certIssuerCN, certSubjectAltName,
           });
           tlsSocket.destroy();
@@ -1158,3 +1152,23 @@ ipcMain.on('tcpping-start', (event, { host, port, count, timeoutMs, tls: useTls 
   attempt();
 });
 
+// ── SSL INSPECTOR ─────────────────────────────────────────────────────────────
+//
+// One-shot inspection, so this is an ipcMain.handle (promise) rather than the
+// start/stop stream pair the probing modules use. There is no session to keep
+// alive and no stale-callback race to guard against: each call owns its own
+// socket and resolves exactly once.
+//
+// The connection logic itself lives in ./sslInspect.js, which imports nothing
+// from electron — so it can be exercised directly against live hosts under
+// plain Node rather than only through the packaged app.
+
+ipcMain.handle('ssl-inspect', async (event, { host, port, extended } = {}) => {
+  if (!isValidHost(host)) {
+    return { ok: false, status: 'invalid', error: 'Invalid hostname or IP address.' };
+  }
+  if (!isValidPort(port)) {
+    return { ok: false, status: 'invalid', error: 'Invalid port. Port must be an integer between 1 and 65535.' };
+  }
+  return inspectCertificate({ host, port, extended });
+});
