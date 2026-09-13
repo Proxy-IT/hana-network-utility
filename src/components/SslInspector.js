@@ -57,10 +57,26 @@ const DEMO_EXTENDED = {
 const STATUS_ICON = { pass: '✓', fail: '✗', info: 'ℹ' };
 const STATUS_COLOR = { pass: '#00FF9C', fail: '#FF4B6A', info: '#8892A4' };
 
+// Numbered when there is more than one intermediate — otherwise a four-link
+// chain renders two identical "Intermediate" tabs with nothing to tell them apart.
 function chainRole(index, total) {
   if (index === 0) return 'Leaf';
-  if (index === total - 1) return total === 1 ? 'Leaf' : 'Root';
-  return 'Intermediate';
+  if (index === total - 1) return 'Root';
+  return total > 3 ? `Intermediate ${index}` : 'Intermediate';
+}
+
+function expiryLabel(days) {
+  if (days == null) return '—';
+  if (days < 0) return 'Expired';
+  return `${days} day${days === 1 ? '' : 's'}`;
+}
+
+function expirySub(days, validTo) {
+  if (days != null && days < 0) {
+    const ago = -days;
+    return `${ago} day${ago === 1 ? '' : 's'} ago · ${validTo || ''}`;
+  }
+  return validTo || '';
 }
 
 export default function SslInspector() {
@@ -165,7 +181,7 @@ export default function SslInspector() {
       <div style={s.controls}>
         <div style={s.fg}>
           <label style={s.label}>HOSTNAME / IP</label>
-          <input style={{ ...s.input, width: 220 }} value={host}
+          <input style={{ ...s.input, width: 300 }} value={host}
             onChange={e => setHost(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && !running && runInspect()}
             placeholder="e.g. example.com"
@@ -222,7 +238,7 @@ export default function SslInspector() {
             <button style={s.icsBtn}
               title={`Adds ${reminders.count} all-day reminder${reminders.count === 1 ? '' : 's'} (${reminders.leadDays.join(', ')} days before expiry) to your calendar`}
               onClick={exportReminders}>
-              🗓 Calendar reminders ({reminders.count})
+              ▦ Calendar reminders ({reminders.count})
             </button>
           )}
           {reminders && reminders.reason === 'expired' && (
@@ -241,8 +257,8 @@ export default function SslInspector() {
 
       {result && (
         <div style={s.statRow}>
-          <StatCard label="Expires" value={cert.daysRemaining != null ? `${cert.daysRemaining} days` : '—'}
-            sub={cert.validTo || ''} color={certInfo ? certInfo.color : '#E8EDF5'} badge={certInfo ? certInfo.tier : null} />
+          <StatCard label="Expires" value={expiryLabel(cert.daysRemaining)}
+            sub={expirySub(cert.daysRemaining, cert.validTo)} color={certInfo ? certInfo.color : '#E8EDF5'} badge={certInfo ? certInfo.tier : null} />
           <StatCard label="Issued By" value={cert.issuerCN || cert.issuerO || '—'} sub={cert.issuerO && cert.issuerCN ? cert.issuerO : ''} />
           <StatCard label="Protocol" value={result.protocol || '—'} />
         </div>
