@@ -178,6 +178,64 @@ thousands of entries.
 
 ## Unreleased
 
+SSL Inspector completes Hana's feature set. It is the last new module planned:
+from here, work turns to hardening, refinement, and support for the tools that
+already exist.
+
+### SSL Inspector
+
+A new module in the **Lookup** group for checking a TLS certificate. Enter a
+host and port, and Hana reads the certificate the server presents during a
+single handshake:
+
+- Subject, issuer, and validity dates, with expiry colour-coded
+- Subject alternative names
+- Serial number and SHA-256 fingerprint
+- The negotiated TLS protocol version
+
+Tick **Inspect TLS** for a full check on the same connection — no additional
+connections are made:
+
+- **Trust** — whether the certificate verifies against your system's
+  certificate store, and the reason when it doesn't
+- **Chain** — whether the server presented a complete chain, with each
+  certificate viewable individually
+- **Hostname** — whether the certificate is valid for the name you entered
+- **Cipher suite** — the cipher that was negotiated
+- **OCSP stapling** — whether the server supplied a revocation response
+
+Findings are shown together in one list, because they're often connected: an
+incomplete chain is usually the reason trust fails.
+
+Hana connects even when a certificate is expired, self-signed, or otherwise
+invalid — a diagnostic tool has to be able to look at the certificate it's
+diagnosing. Trust is reported as a finding, never enforced.
+
+**Revocation is not checked.** Confirming whether a certificate has been
+revoked means contacting the certificate authority about the host you're
+inspecting, and Hana doesn't make that kind of request on your behalf. A
+revoked certificate can therefore still show as trusted, and the OCSP row
+reports only whether a response was supplied, not what it says.
+
+Inspecting certificate files from disk — checking a certificate or chain bundle
+before it's deployed — is planned as an addition to SSL Inspector.
+
+### Calendar reminders moved to SSL Inspector
+
+Certificate expiry reminders now live alongside the certificate they're about.
+The **Calendar reminders** button and the certificate expiry card have moved
+from TCP Ping to SSL Inspector, and work exactly as before: all-day reminders
+at 45, 30, 10, and 3 days before expiry.
+
+TCP Ping now focuses on connection timing and shows the negotiated TLS protocol
+version instead. **TCP Ping exports are unchanged** — they still include the
+certificate columns, so anything that reads those files keeps working.
+
+### Hana's Favs
+
+Adds **badssl.com**, a set of deliberately broken TLS endpoints for seeing how a
+client handles expired, self-signed, mismatched, and incomplete certificates.
+
 ### DNS Lookup exports handle every record value
 
 CSV exports from DNS Lookup now escape values that contain double quotes —
