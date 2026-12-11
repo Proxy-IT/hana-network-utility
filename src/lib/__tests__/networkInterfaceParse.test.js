@@ -2,6 +2,30 @@ import { describe, it, expect } from 'vitest';
 import { parseWindowsAdapterJson, parseMacHardwarePorts } from '../networkInterfaceParse.js';
 
 describe('parseWindowsAdapterJson', () => {
+  it('falls back to MediaType when PhysicalMediaType is Unspecified', () => {
+    // Real case: a Red Hat VirtIO Ethernet adapter reports
+    // PhysicalMediaType "Unspecified" and MediaType "802.3". Classifying on
+    // PhysicalMediaType alone labelled an ordinary wired interface "Other" and
+    // broke the default-to-wired selection. Hyper-V and VMware NICs do the same.
+    const json = JSON.stringify({ Name: 'Ethernet', PhysicalMediaType: 'Unspecified', MediaType: '802.3', Status: 'Up' });
+    expect(parseWindowsAdapterJson(json)).toEqual([{ name: 'Ethernet', type: 'wired' }]);
+  });
+
+  it('falls back to MediaType for wireless too', () => {
+    const json = JSON.stringify({ Name: 'Wi-Fi', PhysicalMediaType: 'Unspecified', MediaType: 'Native 802.11', Status: 'Up' });
+    expect(parseWindowsAdapterJson(json)).toEqual([{ name: 'Wi-Fi', type: 'wifi' }]);
+  });
+
+  it('still prefers PhysicalMediaType when it is meaningful', () => {
+    const json = JSON.stringify({ Name: 'Wi-Fi', PhysicalMediaType: 'Native 802.11', MediaType: '802.3', Status: 'Up' });
+    expect(parseWindowsAdapterJson(json)).toEqual([{ name: 'Wi-Fi', type: 'wifi' }]);
+  });
+
+  it('is still "other" when neither field identifies the medium', () => {
+    const json = JSON.stringify({ Name: 'Loopback', PhysicalMediaType: 'Unspecified', MediaType: 'Loopback', Status: 'Up' });
+    expect(parseWindowsAdapterJson(json)).toEqual([{ name: 'Loopback', type: 'other' }]);
+  });
+
   it('parses a single adapter (PowerShell returns a bare object, not an array)', () => {
     const json = '{"Name":"Ethernet","PhysicalMediaType":"802.3","Status":"Up"}';
     expect(parseWindowsAdapterJson(json)).toEqual([{ name: 'Ethernet', type: 'wired' }]);
