@@ -11,6 +11,8 @@
 
 [Download Latest Release](../../releases/latest) · [Report a Bug](../../issues) · [Request a Feature](../../issues)
 
+[Contributing](CONTRIBUTING.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Terms](TERMS.md)
+
 </div>
 
 ---
@@ -248,6 +250,18 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy and
 Hana is provided for legitimate network administration, troubleshooting,
 and educational use only. You must have permission to scan any network
 you test. See [TERMS.md](TERMS.md) for the full terms of use.
+
+---
+
+## Contributing
+
+Bug reports and feature requests are very welcome — they are the most useful
+thing you can send. Pull requests are generally **not** accepted, so that the
+project stays under single authorship and keeps its licensing options open.
+
+Please open an issue before writing any code. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the reasoning and for what makes a
+report easy to act on.
 
 ---
 
