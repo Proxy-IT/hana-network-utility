@@ -176,11 +176,36 @@ thousands of entries.
 
 ---
 
-## Unreleased
+## v2.0.0 — December 2026
 
-SSL Inspector completes Hana's feature set. It is the last new module planned:
-from here, work turns to hardening, refinement, and support for the tools that
-already exist.
+Hana reaches its feature set with SSL Inspector, and gains the thing most asked
+for since launch: a light theme. Underneath, this is a hardening release —
+several long-standing faults are fixed, every module's styling moves onto one
+set of design tokens, and the parts of the codebase that were quietly kept in
+two places are now kept in one.
+
+### Light mode
+
+Hana follows your system setting by default, and the sidebar has an **Auto /
+Dark / Light** control if you'd rather pin it. Your choice is remembered, and
+switching your operating system between light and dark updates Hana
+immediately.
+
+The light theme is designed rather than inverted. Reusing the dark accents
+would not have worked — the cyan sits at about 1.9:1 on a pale surface and the
+green is effectively invisible — so each one was re-derived to read on a light
+background while keeping its character. The page surface is a soft off-white
+rather than pure white, which is easier to look at over a long session.
+
+Every text and background pairing in both themes meets the WCAG AA contrast
+standard for normal text.
+
+### Easier to read in dark mode
+
+The colour used for small labels, placeholders, TTL values and the "refused"
+status sat at 2.07:1 against the panel background — less than half the contrast
+standard for normal text. It has been raised to a value that passes, while
+staying clearly quieter than the values beside it.
 
 ### SSL Inspector
 
@@ -249,13 +274,74 @@ Port Scanner exports moved onto the same shared code path.
 > If an earlier DNS export looked misaligned when opened in a spreadsheet,
 > exporting it again will produce a correctly formed file.
 
-### Additional fixes
+### Multi-Ping monitors up to 10 hosts
 
+Raised from 5. Each host has always been monitored by its own independent
+process, so the limit was only ever a display decision; the cards reflow to fit.
+
+Adding hosts quickly could previously push the list past the maximum, because
+the limit was checked against a count that had not caught up yet. It is now
+enforced against the live list.
+
+### Fixes
+
+- **Hana could close unexpectedly if a system command was blocked.** If
+  `ping.exe` or `tracert.exe` could not be launched — endpoint security blocking
+  it, a locked-down system path, no free process slots — the failure was
+  unhandled and took the application down instead of showing a message. Every
+  module that runs a system command now reports the failure and keeps running.
+- **Ping no longer looks frozen when DNS is slow.** When a router accepts DNS
+  queries but cannot answer them — the usual shape of "the internet is down but
+  the Wi-Fi is fine" — `ping` prints nothing at all for about ten seconds, which
+  was indistinguishable from Hana having hung. Ping now says *"Still resolving …
+  the DNS server may not be responding"* and carries on. It says this only when
+  name resolution really is the hold-up, never for a host that resolved fine and
+  simply is not answering.
+- **Leaving Subnet Sweep now stops the sweep.** Switching to another module
+  mid-sweep left it running out of sight, and returning showed a Stop button for
+  a scan that could no longer be seen. Port Scanner has the same fix.
+- **A wired connection is no longer labelled "Other" in IP Info.** Many network
+  adapters — virtual machine adapters especially — decline to report their media
+  type, which left an ordinary Ethernet connection unidentified and stopped Hana
+  preferring it by default.
+- **DNS Lookup exports handle every record value.** CSV exports now escape values
+  containing double quotes — common in TXT records such as SPF and DKIM — so each
+  value stays in its own column, and exported cells cannot be read as formulas by
+  a spreadsheet. Port Scanner exports moved onto the same code path.
 - Port Scanner exports no longer reorder the on-screen results as a side effect.
-- Export filenames from DNS Lookup and Port Scanner now use the same readable
+- Export filenames from DNS Lookup and Port Scanner use the same readable
   timestamp as every other module.
+- Checkboxes no longer render as bright white squares against the dark theme.
 
----
+### Under the hood
+
+None of this changes what Hana does, but it is why the release took the shape it
+did.
+
+- **Content Security Policy.** Inline scripts are no longer permitted in the
+  packaged application. This is the protection that matters most in a policy of
+  this kind, and nothing in Hana needed the exemption.
+- **One set of design tokens.** Every colour in the interface now comes from a
+  single definition rather than being written into each component, which is what
+  made a second theme practical.
+- **No more duplicated logic.** The main process kept its own copies of ten
+  functions the rest of the application already had, and the Ping module kept its
+  own copies of five more. Each set is now the shared one. The duplicates were
+  compared before being removed, and the behaviour that shipped is pinned by
+  tests so a future change cannot quietly alter it.
+- **Exports are tested.** Every export was previously inseparable from the browser
+  download it triggered, so none of it could be tested. All of them are now split,
+  and the file that produces your `.txt` and `.csv` reports is covered for the
+  first time.
+- **A visual check for the interface.** Styling changes could not fail a test,
+  which is a problem when every component's styling is rewritten. Each module is
+  now captured in both themes and compared against the previous release.
+
+### Contributing
+
+Hana now has a [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and feature
+requests are very welcome. Pull requests are generally not accepted, so the
+project stays under single authorship — please open an issue first.
 
 ## v1.11.7 — August 2026
 
