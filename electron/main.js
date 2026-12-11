@@ -127,6 +127,12 @@ const isWin = process.platform === 'win32';
 // 'close' still fires after 'error', so each module's normal completion path also
 // runs and the UI leaves its running state. This exists to keep the process alive
 // and to say what actually went wrong.
+// Name-resolution watchdog. Lives in its own module so it can be unit tested
+// under plain Node; main.js supplies the IP-literal test.
+const { armResolveWatchdog } = require('./resolveWatchdog');
+const armResolve = (host, onStall) =>
+  armResolveWatchdog({ host, onStall, isIpLiteral: (h) => isValidIpv4(h) || isValidIpv6(h) });
+
 function onSpawnFailure(event, channel, cmd, extra = {}) {
   return (err) => {
     const name = String(cmd).split(/[\\/]/).pop();
@@ -169,7 +175,11 @@ ipcMain.on('ping-start', (event, { host, count }) => {
   proc.on('error', onSpawnFailure(event, 'ping-error', cmd));
   let fullOutput = '';
 
+  const clearResolveWatchdog = armResolve(host, (notice) =>
+    event.sender.send('ping-line', { notice }));
+
   proc.stdout.on('data', (data) => {
+    clearResolveWatchdog();
     const text = data.toString();
     fullOutput += text;
     // Print raw output directly to the terminal running npm start
@@ -218,6 +228,7 @@ ipcMain.on('ping-start', (event, { host, count }) => {
   });
 
   proc.on('close', (code) => {
+    clearResolveWatchdog();
     event.sender.send('ping-done', { output: fullOutput, code });
   });
 
@@ -248,7 +259,11 @@ ipcMain.on('ping-continuous-start', (event, { host }) => {
   proc.on('error', onSpawnFailure(event, 'ping-continuous-error', cmd));
   continuousProcs.set(event.sender.id, proc);
 
+  const clearResolveWatchdog = armResolve(host, (notice) =>
+    event.sender.send('ping-continuous-result', { notice }));
+
   proc.stdout.on('data', (data) => {
+    clearResolveWatchdog();
     data.toString().split('\n').forEach(line => {
       if (!line.trim()) return;
       let rtt = null;
@@ -274,6 +289,7 @@ ipcMain.on('ping-continuous-start', (event, { host }) => {
   });
 
   proc.on('close', () => {
+    clearResolveWatchdog();
     continuousProcs.delete(event.sender.id);
     event.sender.send('ping-continuous-stopped');
   });

@@ -26,6 +26,7 @@ export const defaultPingState = {
   continuous: false,
   running:    false,
   errorMsg:   null,
+  noticeMsg:  null,   // non-fatal note (e.g. slow name resolution); never stops a run
   // Fixed mode
   lines:      [],   // { text, rtt, timeout, isErr }
   summary:    null, // { min, max, avg, packetLoss }
@@ -165,7 +166,11 @@ export default function PingTool({ state, setState }) {
     }
 
     window.electronAPI.removePingListeners();
-    window.electronAPI.onPingLine(({ line, rtt, timeout, unreachable, isErr }) => {
+    window.electronAPI.onPingLine(({ line, rtt, timeout, unreachable, isErr, notice }) => {
+      // A notice reports something worth saying mid-run — slow name resolution —
+      // without being a result or an error. It must not stop the run or enter
+      // the result lines, and it is withdrawn as soon as real output arrives.
+      if (notice) { setState(prev => ({ ...prev, noticeMsg: notice })); return; }
       if (!line || !line.trim()) return;
       // Detect Windows/Mac DNS failure messages — route to error banner not results
       const isFatalError = /could not find host|unknown host|name or service not known|cannot resolve|bad address/i.test(line);
@@ -176,6 +181,7 @@ export default function PingTool({ state, setState }) {
       }
       setState(prev => ({
         ...prev,
+        noticeMsg: null,
         lines: [...prev.lines, {
           text: line,
           rtt:         rtt         ?? null,
@@ -244,7 +250,7 @@ export default function PingTool({ state, setState }) {
     }
     statsRef.current = { min: Infinity, max: -Infinity, sum: 0, count: 0, lost: 0, sent: 0 };
     seqRef.current   = 0;
-    setState(prev => ({ ...prev, running: true, samples: [], liveStats: null, errorMsg: null }));
+    setState(prev => ({ ...prev, running: true, samples: [], liveStats: null, errorMsg: null, noticeMsg: null }));
 
     if (isBrowser) {
       const interval = setInterval(() => {
@@ -256,8 +262,10 @@ export default function PingTool({ state, setState }) {
       return;
     }
     window.electronAPI.removeContinuousPingListeners();
-    window.electronAPI.onContinuousPingResult(({ rtt, timeout, error }) => {
+    window.electronAPI.onContinuousPingResult(({ rtt, timeout, error, notice }) => {
+      if (notice) { setState(prev => ({ ...prev, noticeMsg: notice })); return; }
       if (error) return;
+      setState(prev => (prev.noticeMsg ? { ...prev, noticeMsg: null } : prev));
       addSample({ rtt: rtt ?? null, timeout: !!timeout });
     });
     window.electronAPI.onContinuousPingStopped(() => {
@@ -283,6 +291,7 @@ export default function PingTool({ state, setState }) {
       ...prev,
       lines:     [],
       summary:   null,
+      noticeMsg: null,
       samples:   [],
       liveStats: null,
       running:   false,
@@ -340,6 +349,15 @@ export default function PingTool({ state, setState }) {
             </button>
         }
       </div>
+
+      {/* Non-fatal notice — the run is still going */}
+      {state.noticeMsg && (
+        <div style={s.noticeBanner}>
+          <span style={s.noticeBannerIcon}>◷</span>
+          <span style={s.noticeBannerMsg}>{state.noticeMsg}</span>
+          <button style={s.noticeBannerClose} onClick={() => setState(prev => ({ ...prev, noticeMsg: null }))}>✕</button>
+        </div>
+      )}
 
       {/* Inline error banner */}
       {state.errorMsg && (
@@ -572,6 +590,10 @@ const s = {
   logBar: { flex:1, height:4, background:'#1A2235', borderRadius:2, overflow:'hidden' },
   logBarFill: { height:'100%', borderRadius:2, transition:'width 0.3s ease' },
   placeholder: { textAlign:'center', color:'#3D4D65', padding:'60px 0', fontFamily:'JetBrains Mono, monospace', fontSize:12, display:'flex', alignItems:'center', justifyContent:'center', gap:10 },
+  noticeBanner: { display:'flex', alignItems:'center', gap:10, padding:'12px 16px', background:'rgba(255,176,32,0.08)', border:'1px solid rgba(255,176,32,0.3)', borderRadius:8, animation:'fadeIn 0.2s ease' },
+  noticeBannerIcon: { fontSize:14, color:'#FFB020', flexShrink:0 },
+  noticeBannerMsg: { flex:1, fontSize:12, color:'#FFB020', fontFamily:'JetBrains Mono, monospace' },
+  noticeBannerClose: { background:'transparent', border:'none', color:'#FFB020', cursor:'pointer', fontSize:14, padding:'0 4px', fontFamily:'Inter, sans-serif' },
   errorBanner: { display:'flex', alignItems:'center', gap:10, padding:'12px 16px', background:'rgba(255,75,106,0.08)', border:'1px solid rgba(255,75,106,0.3)', borderRadius:8, animation:'fadeIn 0.2s ease' },
   errorBannerIcon: { fontSize:16, color:'#FF4B6A', flexShrink:0 },
   errorBannerMsg: { flex:1, fontSize:12, color:'#FF4B6A', fontFamily:'JetBrains Mono, monospace' },

@@ -122,12 +122,16 @@ else {
     await waitFor(wc, `[...document.querySelectorAll('button')].some(b => b.textContent.includes('SSL Inspector'))`);
     await sleep(1200);
 
-    // Freeze motion. Components animate in with fadeIn and spinners rotate, so a
-    // capture can land mid-frame and differ by a few pixels between runs. A
-    // diff has to mean a real change, or it gets ignored.
+    // Freeze motion AND hit testing. Components animate in with fadeIn and
+    // spinners rotate, so a capture can land mid-frame. Separately, whatever the
+    // real mouse pointer happens to be resting over renders hovered, which made
+    // one Port Scanner chip differ by 0.28% between runs for no reason in the
+    // code. Programmatic .click() still works with pointer-events disabled, so
+    // navigation is unaffected. A diff has to mean a real change, or it gets
+    // ignored.
     await js(wc, `
       const st = document.createElement('style');
-      st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+      st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;pointer-events:none!important}';
       document.head.appendChild(st);
     `);
 

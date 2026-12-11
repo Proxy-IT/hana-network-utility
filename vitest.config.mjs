@@ -83,12 +83,14 @@ export default defineConfig({
     include: [
       'src/lib/**/*.test.js',
       'src/utils/**/*.test.js',
+      // Main-process modules written as plain Node (no electron import) so they
+      // can be tested here rather than only exercised through the running app.
+      'electron/**/*.test.js',
     ],
     exclude: [
       'node_modules/**',
       'dist/**',
       'build/**',
-      'electron/**',
     ],
     coverage: {
       provider: 'v8',
