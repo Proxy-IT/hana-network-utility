@@ -122,6 +122,40 @@ else {
     await waitFor(wc, `[...document.querySelectorAll('button')].some(b => b.textContent.includes('SSL Inspector'))`);
     await sleep(1200);
 
+    // Freeze motion. Components animate in with fadeIn and spinners rotate, so a
+    // capture can land mid-frame and differ by a few pixels between runs. A
+    // diff has to mean a real change, or it gets ignored.
+    await js(wc, `
+      const st = document.createElement('style');
+      st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+      document.head.appendChild(st);
+    `);
+
+    // IP Info fetches the machine's public IP, geolocation and local interfaces
+    // on mount, so its snapshot otherwise changes with the network and the
+    // comparison cannot tell ambient data from a regression. Fixed responses are
+    // injected so the module still renders real content, deterministically.
+    await js(wc, `
+      const FIXED_IP = '203.0.113.10';
+      window.fetch = async (url) => {
+        const u = String(url);
+        const body =
+          u.includes('ipify')  ? { ip: FIXED_IP } :
+          u.includes('ipinfo') ? { ip: FIXED_IP, city: 'Example City', region: 'Example Region',
+                                   country: 'US', org: 'AS65000 Example Networks', timezone: 'UTC',
+                                   loc: '0,0', postal: '00000' } :
+          u.includes('rdap')   ? { handle: 'EXAMPLE', name: 'EXAMPLE-NET', status: ['active'] } :
+                                 { };
+        return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) };
+      };
+      if (window.electronAPI) {
+        window.electronAPI.getLocalInterfaces = async () => ([
+          { name: 'Ethernet', kind: 'wired', address: '192.0.2.25', netmask: '255.255.255.0',
+            mac: '00:00:5e:00:53:00', family: 'IPv4', internal: false },
+        ]);
+      }
+    `);
+
     for (const label of MODULES) {
       await js(wc, `
         const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes(${JSON.stringify(label)}));

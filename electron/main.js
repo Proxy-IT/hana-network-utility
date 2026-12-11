@@ -118,6 +118,27 @@ ipcMain.handle('update-set-auto-check', (event, value) => updater.setAutoCheck(v
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const isWin = process.platform === 'win32';
 
+// A ChildProcess 'error' event with NO listener throws, and an uncaught throw in
+// the main process takes the whole app down rather than showing a banner. spawn
+// fails for real reasons — ping.exe or tracert.exe blocked by endpoint security,
+// an unset SystemRoot, a process table that is full — so every spawn gets a
+// handler that reports the failure on that module's own error channel.
+//
+// 'close' still fires after 'error', so each module's normal completion path also
+// runs and the UI leaves its running state. This exists to keep the process alive
+// and to say what actually went wrong.
+function onSpawnFailure(event, channel, cmd, extra = {}) {
+  return (err) => {
+    const name = String(cmd).split(/[\\/]/).pop();
+    event.sender.send(channel, {
+      ...extra,
+      message: err && err.code === 'ENOENT'
+        ? `Could not run ${name} — the command was not found or was blocked on this machine.`
+        : `Could not run ${name}: ${err && err.message ? err.message : 'unknown error'}`,
+    });
+  };
+}
+
 function sysCmd(name) {
   if (!isWin) return name;
   return path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', name);
@@ -145,6 +166,7 @@ ipcMain.on('ping-start', (event, { host, count }) => {
   const cmd  = isWin ? sysCmd('ping.exe') : 'ping';
   const args = isWin ? ['-n', String(countInt), host.trim()] : ['-c', String(countInt), host.trim()];
   const proc = spawn(cmd, args, { env: { ...process.env } });
+  proc.on('error', onSpawnFailure(event, 'ping-error', cmd));
   let fullOutput = '';
 
   proc.stdout.on('data', (data) => {
@@ -223,6 +245,7 @@ ipcMain.on('ping-continuous-start', (event, { host }) => {
   const cmd  = isWin ? sysCmd('ping.exe') : 'ping';
   const args = isWin ? ['-t', host] : [host];
   const proc = spawn(cmd, args, { env: { ...process.env } });
+  proc.on('error', onSpawnFailure(event, 'ping-continuous-error', cmd));
   continuousProcs.set(event.sender.id, proc);
 
   proc.stdout.on('data', (data) => {
@@ -285,6 +308,7 @@ ipcMain.on('multi-ping-start', (event, { slotId, host }) => {
   const cmd  = isWin ? sysCmd('ping.exe') : 'ping';
   const args = isWin ? ['-t', host] : [host];
   const proc = spawn(cmd, args, { env: { ...process.env } });
+  proc.on('error', onSpawnFailure(event, 'multi-ping-error', cmd, { slotId }));
   multiPingProcs.set(slotId, proc);
 
   proc.stdout.on('data', (data) => {
@@ -341,6 +365,7 @@ ipcMain.on('traceroute-start', (event, { host }) => {
   const cmd     = isWin ? sysCmd('tracert.exe') : 'traceroute';
   const cmdArgs = isWin ? ['-d', host] : ['-m', '30', host];
   const proc    = spawn(cmd, cmdArgs, { env: { ...process.env } });
+  proc.on('error', onSpawnFailure(event, 'traceroute-error', cmd));
   let buffer = '';
 
   proc.stdout.on('data', (data) => {
@@ -416,6 +441,7 @@ ipcMain.on('subnet-sweep-start', (event, { baseIp, start, end }) => {
       : ['-c', '1', '-W', '2', ip];
 
     const proc = spawn(cmd, args, { env: { ...process.env } });
+    proc.on('error', onSpawnFailure(event, 'sweep-error', cmd));
     activeSweepProcs.add(proc);
     let stdout = '';
 
@@ -877,6 +903,7 @@ ipcMain.on('subnet-sweep-list-start', (event, { ips }) => {
     const cmd  = isWin ? sysCmd('ping.exe') : 'ping';
     const args = isWin ? ['-n','1','-w','1500',ip] : ['-c','1','-W','2',ip];
     const proc = spawn(cmd, args, { env: { ...process.env } });
+    proc.on('error', onSpawnFailure(event, 'sweep-error', cmd));
     activeSweepProcs.add(proc);
     let stdout  = '';
 
