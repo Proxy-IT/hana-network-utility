@@ -44,12 +44,10 @@ function createWindow() {
   // connection for Vite's dev server / HMR, neither of which exist in the
   // packaged app.
   //
-  // NOTE: 'unsafe-inline' remains in style-src because every Hana component
-  // uses React inline style objects (style={s.xxx}) throughout, which the
-  // browser treats as inline styles requiring this directive. Removing it
-  // requires a full CSS-modules refactor, which is intentionally scoped out
-  // of this migration — it's a separate, larger project (see engineering
-  // backlog: CSP Hardening Phase 2).
+  // script-src no longer allows 'unsafe-inline' in production. The packaged page
+  // loads one external bundle and contains no inline script, so nothing needed
+  // it — and it is the directive that actually matters, since it is what would
+  // let an injected <script> run. style-src still allows it; see below.
   const isProd = app.isPackaged;
 
   const ALLOWED_CONNECT = [
@@ -64,7 +62,12 @@ function createWindow() {
 
   const CSP_PROD = [
     "default-src 'none'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self'",
+    // style-src keeps 'unsafe-inline' because every component still styles via
+    // React inline style objects, and a style attribute is blocked without it —
+    // including style={{ color: 'var(--token)' }}, since the directive governs
+    // the attribute rather than its contents. Removing it needs the components
+    // converted to classes, which is a larger job than this release.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:",
