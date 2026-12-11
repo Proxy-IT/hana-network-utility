@@ -107,10 +107,12 @@ export default defineConfig({
         'src/utils/certExpiry.js',
         'src/lib/networkInterfaceParse.js',
         'src/lib/certChain.js',
-        // export.js deliberately NOT listed — only ~1/13 functions are
-        // tested, so an 80% threshold against the whole file would be
-        // dishonest. Add it back once the other 11 functions are refactored
-        // and tested (see the note above).
+        'src/utils/export.js',
+        // export.js is now listed. It was held out because only one of its
+        // report builders was separable from the browser download APIs, so a
+        // threshold against the whole file would have measured nothing. Every
+        // exporter has since been split into a pure builder plus a thin
+        // download wrapper, and the builders are what the tests exercise.
       ],
       exclude: ['**/*.test.js'],
       thresholds: {

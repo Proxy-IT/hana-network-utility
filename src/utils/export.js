@@ -47,7 +47,7 @@ function timestamp() {
 
 // ── PING exports ──────────────────────────────────────────────────────────────
 
-export function exportPingTxt({ host, output, rawOutput, samples, liveStats, continuous }) {
+export function buildPingReport({ host, output, rawOutput, samples, liveStats, continuous }) {
   const ts = new Date().toLocaleString();
   let lines = [
     '========================================',
@@ -89,10 +89,14 @@ export function exportPingTxt({ host, output, rawOutput, samples, liveStats, con
     lines.push(rawOutput || '');
   }
 
-  downloadFile(`ping_${host}_${timestamp()}.txt`, lines.join('\n'));
+  return lines.join('\n');
 }
 
-export function exportPingCsv({ host, output, samples, liveStats, continuous }) {
+export function exportPingTxt(args) {
+  downloadFile(`ping_${args.host}_${timestamp()}.txt`, buildPingReport(args));
+}
+
+export function buildPingCsvRows({ host, output, samples, liveStats, continuous }) {
   let rows = [];
   if (continuous && samples.length > 0) {
     rows.push(['Seq', 'RTT_ms', 'Status', 'Host', 'Timestamp']);
@@ -120,13 +124,16 @@ export function exportPingCsv({ host, output, samples, liveStats, continuous }) 
     rows.push(['Max_ms',  output.max  ?? '', '']);
     rows.push(['Loss_%',  output.packetLoss ?? '', '']);
   }
-  const csv = toCsv(rows);
-  downloadFile(`ping_${host}_${timestamp()}.csv`, csv, 'text/csv');
+  return rows;
+}
+
+export function exportPingCsv(args) {
+  downloadFile(`ping_${args.host}_${timestamp()}.csv`, toCsv(buildPingCsvRows(args)), 'text/csv');
 }
 
 // ── TCP PING exports ──────────────────────────────────────────────────────────
 
-export function exportTcpPingTxt({ host, port, useTls, attempts, stats }) {
+export function buildTcpPingReport({ host, port, useTls, attempts, stats }) {
   const ts = new Date().toLocaleString();
   const lines = [
     '========================================',
@@ -175,10 +182,14 @@ export function exportTcpPingTxt({ host, port, useTls, attempts, stats }) {
     lines.push(`${seq} ${stat} ${dns} ${conn} ${tls} ${tot} ${err} ${cdays} ${cval} ${csub} ${ciss}`);
   });
 
-  downloadFile(`tcpping_${host}_${port}_${timestamp()}.txt`, lines.join('\n'));
+  return lines.join('\n');
 }
 
-export function exportTcpPingCsv({ host, port, useTls, attempts, stats }) {
+export function exportTcpPingTxt(args) {
+  downloadFile(`tcpping_${args.host}_${args.port}_${timestamp()}.txt`, buildTcpPingReport(args));
+}
+
+export function buildTcpPingCsvRows({ host, port, useTls, attempts, stats }) {
   const ts = new Date().toLocaleString();
   // Cert columns appended at the end — inserting them before Error/Host/Port
   // would shift those existing columns' positions for anyone parsing this
@@ -201,7 +212,11 @@ export function exportTcpPingCsv({ host, port, useTls, attempts, stats }) {
     rows.push(['Jitter_ms', stats.jitter ?? '']);
     rows.push(['Longest_Fail_Streak', stats.longestFailStreak]);
   }
-  downloadFile(`tcpping_${host}_${port}_${timestamp()}.csv`, toCsv(rows), 'text/csv');
+  return rows;
+}
+
+export function exportTcpPingCsv(args) {
+  downloadFile(`tcpping_${args.host}_${args.port}_${timestamp()}.csv`, toCsv(buildTcpPingCsvRows(args)), 'text/csv');
 }
 
 // ── MULTI-PING exports ────────────────────────────────────────────────────────
@@ -255,7 +270,7 @@ export function exportMultiPingTxt({ slots, results }) {
   downloadFile(`multiping_${timestamp()}.txt`, buildMultiPingReport({ slots, results }));
 }
 
-export function exportMultiPingCsv({ slots, results }) {
+export function buildMultiPingCsvRows({ slots, results }) {
   const ts = new Date().toLocaleString();
   const rows = [['Host', 'Status', 'RTT_ms', 'Sent', 'Lost', 'Loss_%', 'Last_Seen', 'Error', 'Timestamp']];
   (slots || []).filter(sl => sl.host && sl.host.trim()).forEach(sl => {
@@ -272,7 +287,11 @@ export function exportMultiPingCsv({ slots, results }) {
       ts,
     ]);
   });
-  downloadFile(`multiping_${timestamp()}.csv`, toCsv(rows), 'text/csv');
+  return rows;
+}
+
+export function exportMultiPingCsv(args) {
+  downloadFile(`multiping_${timestamp()}.csv`, toCsv(buildMultiPingCsvRows(args)), 'text/csv');
 }
 
 // ── TLS CERT EXPIRY CALENDAR REMINDERS (.ics) ─────────────────────────────────
@@ -594,7 +613,7 @@ export function exportCertRemindersIcs(args) {
 
 // ── TRACEROUTE exports ────────────────────────────────────────────────────────
 
-export function exportTraceTxt({ host, hops }) {
+export function buildTraceReport({ host, hops }) {
   const ts = new Date().toLocaleString();
   const lines = [
     '========================================',
@@ -620,10 +639,14 @@ export function exportTraceTxt({ host, hops }) {
     lines.push(`${hopN} ${ip} ${host2} ${rtts.join(' ')}`);
   });
 
-  downloadFile(`traceroute_${host}_${timestamp()}.txt`, lines.join('\n'));
+  return lines.join('\n');
 }
 
-export function exportTraceCsv({ host, hops }) {
+export function exportTraceTxt(args) {
+  downloadFile(`traceroute_${args.host}_${timestamp()}.txt`, buildTraceReport(args));
+}
+
+export function buildTraceCsvRows({ host, hops }) {
   const ts = new Date().toLocaleString();
   const rows = [
     ['Hop', 'IP_Address', 'Hostname', 'RTT1_ms', 'RTT2_ms', 'RTT3_ms', 'Avg_ms', 'Timeout', 'Destination', 'Timestamp'],
@@ -646,8 +669,11 @@ export function exportTraceCsv({ host, hops }) {
       ts,
     ]);
   });
-  const csv = toCsv(rows);
-  downloadFile(`traceroute_${host}_${timestamp()}.csv`, csv, 'text/csv');
+  return rows;
+}
+
+export function exportTraceCsv(args) {
+  downloadFile(`traceroute_${args.host}_${timestamp()}.csv`, toCsv(buildTraceCsvRows(args)), 'text/csv');
 }
 
 // ── DNS LOOKUP exports ────────────────────────────────────────────────────────
@@ -899,7 +925,7 @@ export function exportSweepTxt({ baseIp, start, end, cidr, mode, results }) {
   downloadFile(filename, text);
 }
 
-export function exportSweepCsv({ baseIp, start, end, cidr, mode, results }) {
+export function buildSweepCsvRows({ baseIp, start, end, cidr, mode, results }) {
   const ts = new Date().toLocaleString();
   const rangeStr = mode === 'cidr' ? cidr : `${baseIp}.${start}-${end}`;
 
@@ -916,17 +942,22 @@ export function exportSweepCsv({ baseIp, start, end, cidr, mode, results }) {
       })
       .map(r => [r.ip, r.alive ? 'Live' : 'No Response', mode === 'cidr' ? 'CIDR' : 'Range', rangeStr, ts]),
   ];
-
-  const csv = toCsv(rows);
   const filename = mode === 'cidr'
     ? `sweep_${cidr.replace('/', '-')}_${timestamp()}.csv`
     : `sweep_${baseIp}_${timestamp()}.csv`;
-  downloadFile(filename, csv, 'text/csv');
+  return rows;
+}
+
+export function exportSweepCsv({ baseIp, start, end, cidr, mode, results }) {
+  const filename = mode === 'cidr'
+    ? `sweep_${cidr.replace('/', '-')}_${timestamp()}.csv`
+    : `sweep_${baseIp}_${timestamp()}.csv`;
+  downloadFile(filename, toCsv(buildSweepCsvRows({ baseIp, start, end, cidr, mode, results })), 'text/csv');
 }
 
 // ── IP INFO exports ───────────────────────────────────────────────────────────
 
-export function exportMyIpTxt(data) {
+export function buildMyIpReport(data) {
   const ts = new Date().toLocaleString();
   const lines = [
     '========================================',
@@ -948,10 +979,14 @@ export function exportMyIpTxt(data) {
     `Latitude   : ${data.latitude || '—'}`,
     `Longitude  : ${data.longitude || '—'}`,
   ];
-  downloadFile(`my_public_ip_${timestamp()}.txt`, lines.join('\n'));
+  return lines.join('\n');
 }
 
-export function exportMyIpCsv(data) {
+export function exportMyIpTxt(args) {
+  downloadFile(`my_public_ip_${timestamp()}.txt`, buildMyIpReport(args));
+}
+
+export function buildMyIpCsvRows(data) {
   const ts = new Date().toLocaleString();
   const rows = [
     ['Field', 'Value', 'Timestamp'],
@@ -969,11 +1004,14 @@ export function exportMyIpCsv(data) {
     ['Latitude',    data.latitude    || '', ''],
     ['Longitude',   data.longitude   || '', ''],
   ];
-  const csv = toCsv(rows);
-  downloadFile(`my_public_ip_${timestamp()}.csv`, csv, 'text/csv');
+  return rows;
 }
 
-export function exportLocalInterfaceTxt(iface) {
+export function exportMyIpCsv(args) {
+  downloadFile(`my_public_ip_${timestamp()}.csv`, toCsv(buildMyIpCsvRows(args)), 'text/csv');
+}
+
+export function buildLocalInterfaceReport(iface) {
   const ts = new Date().toLocaleString();
   const ipv4 = iface.addresses.find(a => a.family === 'IPv4');
   const ipv6 = iface.addresses.find(a => a.family === 'IPv6');
@@ -992,10 +1030,14 @@ export function exportLocalInterfaceTxt(iface) {
     `IPv6       : ${ipv6 ? ipv6.address : '—'}`,
     `MAC        : ${iface.mac || '—'}`,
   ];
-  downloadFile(`local_interface_${iface.name}_${timestamp()}.txt`, lines.join('\n'));
+  return lines.join('\n');
 }
 
-export function exportLocalInterfaceCsv(iface) {
+export function exportLocalInterfaceTxt(iface) {
+  downloadFile(`local_interface_${iface.name}_${timestamp()}.txt`, buildLocalInterfaceReport(iface));
+}
+
+export function buildLocalInterfaceCsvRows(iface) {
   const ts = new Date().toLocaleString();
   const ipv4 = iface.addresses.find(a => a.family === 'IPv4');
   const ipv6 = iface.addresses.find(a => a.family === 'IPv6');
@@ -1008,11 +1050,14 @@ export function exportLocalInterfaceCsv(iface) {
     ['IPv6',      ipv6 ? ipv6.address : '', ''],
     ['MAC',       iface.mac || '', ''],
   ];
-  const csv = toCsv(rows);
-  downloadFile(`local_interface_${iface.name}_${timestamp()}.csv`, csv, 'text/csv');
+  return rows;
 }
 
-export function exportIpLookupTxt(data) {
+export function exportLocalInterfaceCsv(iface) {
+  downloadFile(`local_interface_${iface.name}_${timestamp()}.csv`, toCsv(buildLocalInterfaceCsvRows(iface)), 'text/csv');
+}
+
+export function buildIpLookupReport(data) {
   const ts = new Date().toLocaleString();
   const lines = [
     '========================================',
@@ -1034,10 +1079,14 @@ export function exportIpLookupTxt(data) {
     `Latitude   : ${data.latitude    || '—'}`,
     `Longitude  : ${data.longitude   || '—'}`,
   ];
-  downloadFile(`ip_lookup_${data.ip}_${timestamp()}.txt`, lines.join('\n'));
+  return lines.join('\n');
 }
 
-export function exportIpLookupCsv(data) {
+export function exportIpLookupTxt(data) {
+  downloadFile(`ip_lookup_${data.ip}_${timestamp()}.txt`, buildIpLookupReport(data));
+}
+
+export function buildIpLookupCsvRows(data) {
   const ts = new Date().toLocaleString();
   const rows = [
     ['Field', 'Value', 'Timestamp'],
@@ -1055,11 +1104,14 @@ export function exportIpLookupCsv(data) {
     ['Latitude',    data.latitude    || '', ''],
     ['Longitude',   data.longitude   || '', ''],
   ];
-  const csv = toCsv(rows);
-  downloadFile(`ip_lookup_${data.ip}_${timestamp()}.csv`, csv, 'text/csv');
+  return rows;
 }
 
-export function exportWhoisTxt({ query, data }) {
+export function exportIpLookupCsv(data) {
+  downloadFile(`ip_lookup_${data.ip}_${timestamp()}.csv`, toCsv(buildIpLookupCsvRows(data)), 'text/csv');
+}
+
+export function buildWhoisReport({ query, data }) {
   const ts = new Date().toLocaleString();
   const lines = [
     '========================================',
@@ -1095,10 +1147,14 @@ export function exportWhoisTxt({ query, data }) {
     lines.push(data.raw);
   }
 
-  downloadFile(`whois_${query.replace(/[^a-zA-Z0-9.-]/g, '_')}_${timestamp()}.txt`, lines.join('\n'));
+  return lines.join('\n');
 }
 
-export function exportWhoisCsv({ query, data }) {
+export function exportWhoisTxt({ query, data }) {
+  downloadFile(`whois_${query.replace(/[^a-zA-Z0-9.-]/g, '_')}_${timestamp()}.txt`, buildWhoisReport({ query, data }));
+}
+
+export function buildWhoisCsvRows({ query, data }) {
   const ts = new Date().toLocaleString();
   let rows = [['Field', 'Value', 'Query', 'Timestamp']];
 
@@ -1145,7 +1201,9 @@ export function exportWhoisCsv({ query, data }) {
       ['DNSSEC',            extract(['DNSSEC']),                                         '', ''],
     ]);
   }
+  return rows;
+}
 
-  const csv = toCsv(rows);
-  downloadFile(`whois_${query.replace(/[^a-zA-Z0-9.-]/g, '_')}_${timestamp()}.csv`, csv, 'text/csv');
+export function exportWhoisCsv({ query, data }) {
+  downloadFile(`whois_${query.replace(/[^a-zA-Z0-9.-]/g, '_')}_${timestamp()}.csv`, toCsv(buildWhoisCsvRows({ query, data })), 'text/csv');
 }
