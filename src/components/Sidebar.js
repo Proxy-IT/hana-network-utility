@@ -42,7 +42,13 @@ const TAB_GROUPS = [
   },
 ];
 
-export default function Sidebar({ active, onSelect, sysInfo }) {
+const THEME_MODES = [
+  { id: 'system', label: 'Auto'  },
+  { id: 'dark',   label: 'Dark'  },
+  { id: 'light',  label: 'Light' },
+];
+
+export default function Sidebar({ active, onSelect, sysInfo, themeMode = 'system', onThemeChange }) {
   const [imgError, setImgError] = React.useState(false);
 
   return (
@@ -118,6 +124,22 @@ export default function Sidebar({ active, onSelect, sysInfo }) {
             </div>
           </div>
         )}
+        {onThemeChange && (
+          <div style={s.themeRow}>
+            <span style={s.themeLabel}>THEME</span>
+            <div style={s.themeToggle}>
+              {THEME_MODES.map(m => (
+                <button key={m.id}
+                  style={{ ...s.themeBtn, ...(themeMode === m.id ? s.themeBtnActive : {}) }}
+                  onClick={() => onThemeChange(m.id)}
+                  title={m.id === 'system' ? 'Follow the system setting' : `Always ${m.label.toLowerCase()}`}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div style={s.versionRow}>
           <span style={s.versionName}>Hana</span>
           <span style={s.versionNum}>v{__APP_VERSION__}</span>
@@ -162,6 +184,11 @@ const s = {
   sysRow: { display: 'flex', justifyContent: 'space-between', padding: '3px 18px', fontSize: 11 },
   sysLabel: { color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 500 },
   sysVal: { color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis' },
+  themeRow: { display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 18px 2px' },
+  themeLabel: { fontSize: 9, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  themeToggle: { display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' },
+  themeBtn: { flex: 1, background: 'var(--bg-input)', border: 'none', color: 'var(--text-muted)', padding: '5px 0', fontSize: 10, cursor: 'pointer', fontFamily: 'Inter, sans-serif', fontWeight: 500 },
+  themeBtnActive: { background: 'rgba(var(--cyan-rgb), 0.12)', color: 'var(--cyan)' },
   versionRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 18px 0' },
   versionName: { fontSize: 10, color: 'var(--text-faint)', fontStyle: 'italic', letterSpacing: '0.03em' },
   versionNum: { fontSize: 10, color: 'var(--text-faint)', fontFamily: 'JetBrains Mono, monospace' },

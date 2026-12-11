@@ -50,7 +50,7 @@ export default function SubnetCalc() {
           />
           {inputErr && <span style={s.errText}>{inputErr}</span>}
         </div>
-        <div style={{ alignSelf: 'flex-end', paddingBottom: 9, color: '#7283A1', fontSize: 20, fontFamily: 'JetBrains Mono, monospace' }}>/</div>
+        <div style={{ alignSelf: 'flex-end', paddingBottom: 9, color: 'var(--text-faint)', fontSize: 20, fontFamily: 'JetBrains Mono, monospace' }}>/</div>
         <div style={s.fieldGroup}>
           <label style={s.label}>PREFIX (CIDR)</label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -73,12 +73,12 @@ export default function SubnetCalc() {
             <ResultRow label="Subnet Mask"      value={result.subnetMask} />
             <ResultRow label="Wildcard Mask"    value={result.wildcardMask} />
             <ResultRow label="Broadcast Address" value={result.broadcastAddr} />
-            <ResultRow label="First Host"       value={result.firstHost}       color="#00FF9C" />
-            <ResultRow label="Last Host"        value={result.lastHost}        color="#00FF9C" />
-            <ResultRow label="Usable Hosts"     value={result.totalHosts.toLocaleString()} color="#00D4FF" large />
+            <ResultRow label="First Host"       value={result.firstHost}       color="var(--green)" />
+            <ResultRow label="Last Host"        value={result.lastHost}        color="var(--green)" />
+            <ResultRow label="Usable Hosts"     value={result.totalHosts.toLocaleString()} color="var(--cyan)" large />
             <ResultRow label="IP Class"         value={`Class ${result.ipClass}`} />
             <ResultRow label="Scope"            value={result.isPrivate ? 'Private (RFC 1918)' : 'Public'}
-              color={result.isPrivate ? '#FFB020' : '#00D4FF'} />
+              color={result.isPrivate ? 'var(--amber)' : 'var(--cyan)'} />
           </div>
 
           {/* Binary view */}
@@ -100,7 +100,7 @@ export default function SubnetCalc() {
               </div>
               <div style={s.rangeHosts}>
                 <span style={s.rangeLabel}>{result.totalHosts.toLocaleString()} usable hosts</span>
-                <span style={{ ...s.rangeVal, color: '#00FF9C' }}>
+                <span style={{ ...s.rangeVal, color: 'var(--green)' }}>
                   {result.firstHost} → {result.lastHost}
                 </span>
               </div>
@@ -128,7 +128,7 @@ function ResultRow({ label, value, highlight, color, large }) {
       <span style={s.resultLabel}>{label}</span>
       <span style={{
         ...s.resultValue,
-        color: color || (highlight ? '#00D4FF' : '#E8EDF5'),
+        color: color || (highlight ? 'var(--cyan)' : 'var(--text-primary)'),
         fontSize: large ? 18 : 13,
       }}>
         {value}
@@ -150,14 +150,14 @@ function BinaryRow({ label, binary, cidr, isMask }) {
               const isNet = pos < cidr;
               return (
                 <span key={bi} style={{
-                  color: isNet ? (isMask ? '#00FF9C' : '#00D4FF') : '#7283A1',
+                  color: isNet ? (isMask ? 'var(--green)' : 'var(--cyan)') : 'var(--text-faint)',
                   fontWeight: isNet ? 500 : 400,
                 }}>
                   {bit}
                 </span>
               );
             })}
-            {oi < 3 && <span style={{ color: '#7283A1', margin: '0 4px' }}>.</span>}
+            {oi < 3 && <span style={{ color: 'var(--text-faint)', margin: '0 4px' }}>.</span>}
           </span>
         ))}
       </div>

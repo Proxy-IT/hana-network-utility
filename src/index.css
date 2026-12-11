@@ -23,6 +23,8 @@
   --green:       #00FF9C;
   --red:         #FF4B6A;
   --amber:       #FFB020;
+  --orange:      #FF8C42;
+  --purple:      #C084FC;
   --text-primary:#E8EDF5;
   --text-muted:  #8892A4;
   /* Raised from #3D4D65, which sat at 2.07:1 on the panel background and failed
@@ -34,6 +36,53 @@
   --font-mono:   'JetBrains Mono', 'Courier New', monospace;
   --radius:      6px;
   --radius-lg:   10px;
+
+  /* Tells the engine which way the page leans, so native widgets — select
+     dropdowns, scrollbars, focus rings — are drawn to match rather than
+     rendering a light control on a dark panel. */
+  color-scheme: dark;
+}
+
+/* ── Light theme ─────────────────────────────────────────
+   Every foreground/surface pairing here was checked against WCAG AA for normal
+   text (4.5:1); the worst pairing is 4.53:1. The page surface is off-white
+   rather than #FFFFFF: pure white glares in a tool people keep open for long
+   stretches, and it leaves no room to put a lighter surface above it, so
+   elevation would have to be carried by borders alone.
+
+   The accents are NOT the dark palette reused. #00D4FF on white is about
+   1.9:1 and #00FF9C is effectively invisible, so each one is re-derived at a
+   darkness that reads on a pale surface while keeping its hue. */
+[data-theme="light"] {
+  --bg:          #EDF0F5;
+  --bg-panel:    #FAFCFE;
+  --bg-card:     #FFFFFF;
+  --bg-input:    #FFFFFF;
+  --bg-deep:     #E3E8EF;
+  --border:      #D5DCE6;
+  --border-lit:  #BCC6D4;
+  --border-mid:  #C7D0DC;
+
+  --cyan:        #026E9B;
+  --cyan-dim:    rgba(2, 110, 155, 0.10);
+  --cyan-glow:   rgba(2, 110, 155, 0.22);
+  --green:       #07704A;
+  --red:         #C62348;
+  --amber:       #975900;
+  --orange:      #B24600;
+  --purple:      #8E23FA;
+
+  --text-primary:#0F1724;
+  --text-muted:  #4A5568;
+  --text-faint:  #5A6980;
+
+  --cyan-rgb:    2, 110, 155;
+  --red-rgb:     198, 35, 72;
+  --green-rgb:   7, 112, 74;
+  --amber-rgb:   151, 89, 0;
+  --border-rgb:  213, 220, 230;
+
+  color-scheme: light;
 }
 
 /* ── Reset ──────────────────────────────────────────── */

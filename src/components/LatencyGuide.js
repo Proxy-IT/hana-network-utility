@@ -45,8 +45,8 @@ export default function LatencyGuide() {
         {classification && (
           <div style={{
             ...s.classResult,
-            borderColor: classification.color + '55',
-            background: classification.color + '0D',
+            borderColor: `color-mix(in srgb, ${classification.color} 33.333%, transparent)`,
+            background: `color-mix(in srgb, ${classification.color} 5.098%, transparent)`,
           }}>
             <div style={{ fontSize: 28, color: classification.color, fontWeight: 700,
               fontFamily: 'JetBrains Mono, monospace' }}>
@@ -65,7 +65,7 @@ export default function LatencyGuide() {
         <div style={s.tierTable}>
           {LATENCY_TIERS.map((tier, i) => (
             <div key={i} style={s.tierRow}>
-              <div style={{ ...s.tierBar, background: tier.color + '22', borderLeft: `3px solid ${tier.color}` }}>
+              <div style={{ ...s.tierBar, background: `color-mix(in srgb, ${tier.color} 13.333%, transparent)`, borderLeft: `3px solid ${tier.color}` }}>
                 <span style={{ ...s.tierRange, color: tier.color }}>{tier.range}</span>
               </div>
               <div style={s.tierLabel}>{tier.label}</div>
@@ -81,16 +81,16 @@ export default function LatencyGuide() {
         <div style={s.useCaseTable}>
           <div style={s.ucHeader}>
             <span style={{ flex: 1.4 }}>APPLICATION</span>
-            <span style={{ flex: 1, color: '#00FF9C' }}>IDEAL</span>
-            <span style={{ flex: 1, color: '#FFB020' }}>ACCEPTABLE</span>
-            <span style={{ flex: 1, color: '#FF4B6A' }}>POOR</span>
+            <span style={{ flex: 1, color: 'var(--green)' }}>IDEAL</span>
+            <span style={{ flex: 1, color: 'var(--amber)' }}>ACCEPTABLE</span>
+            <span style={{ flex: 1, color: 'var(--red)' }}>POOR</span>
           </div>
           {USE_CASE_THRESHOLDS.map((uc, i) => (
             <div key={i} style={s.ucRow}>
-              <span style={{ flex: 1.4, color: '#E8EDF5' }}>{uc.use}</span>
-              <span style={{ flex: 1, color: '#00FF9C' }}>{uc.ideal}</span>
-              <span style={{ flex: 1, color: '#FFB020' }}>{uc.acceptable}</span>
-              <span style={{ flex: 1, color: '#FF4B6A' }}>{uc.poor}</span>
+              <span style={{ flex: 1.4, color: 'var(--text-primary)' }}>{uc.use}</span>
+              <span style={{ flex: 1, color: 'var(--green)' }}>{uc.ideal}</span>
+              <span style={{ flex: 1, color: 'var(--amber)' }}>{uc.acceptable}</span>
+              <span style={{ flex: 1, color: 'var(--red)' }}>{uc.poor}</span>
             </div>
           ))}
         </div>

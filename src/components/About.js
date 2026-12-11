@@ -250,11 +250,11 @@ function UpdatesSection() {
           <div style={us.note}>Updates are available in the installed app.</div>
         )}
         {supported && status === 'uptodate' && (
-          <div style={{ ...us.note, color: '#00FF9C' }}>✓ You're on the latest version.</div>
+          <div style={{ ...us.note, color: 'var(--green)' }}>✓ You're on the latest version.</div>
         )}
         {supported && status === 'available' && (
           <div style={us.note}>
-            Version <strong style={{ color: '#E8EDF5' }}>v{available?.version}</strong> is available.{' '}
+            Version <strong style={{ color: 'var(--text-primary)' }}>v{available?.version}</strong> is available.{' '}
             <button style={us.linkBtn} onClick={() => openLink(`${REPO}/releases/latest`)}>View release notes ↗</button>
           </div>
         )}
@@ -265,19 +265,19 @@ function UpdatesSection() {
           </div>
         )}
         {supported && status === 'downloaded' && (
-          <div style={{ ...us.note, color: '#00FF9C' }}>
+          <div style={{ ...us.note, color: 'var(--green)' }}>
             ✓ Version v{available?.version} downloaded — restart to finish installing.
           </div>
         )}
         {supported && status === 'error' && (
-          <div style={{ ...us.note, color: '#FF4B6A' }}>⚠ {error || 'Update check failed.'}</div>
+          <div style={{ ...us.note, color: 'var(--red)' }}>⚠ {error || 'Update check failed.'}</div>
         )}
 
         {/* Opt-in auto-check — ships unchecked; Hana never checks on its own unless enabled here */}
         {supported && (
           <div>
             <label style={us.autoRow}>
-              <input type="checkbox" checked={autoCheck} onChange={toggleAuto} style={{ accentColor: '#00D4FF', cursor: 'pointer' }} />
+              <input type="checkbox" checked={autoCheck} onChange={toggleAuto} style={{ accentColor: 'var(--cyan)', cursor: 'pointer' }} />
               <span style={us.autoText}>Automatically check for updates on startup</span>
             </label>
             <div style={us.autoHint}>Off by default. Hana only checks for updates when you ask it to, unless you turn this on.</div>
@@ -289,25 +289,25 @@ function UpdatesSection() {
 }
 
 const us = {
-  card: { background: '#111827', border: '1px solid #1E2D45', borderRadius: 8, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12 },
+  card: { background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12 },
   topRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' },
   verBlock: { display: 'flex', flexDirection: 'column', gap: 3 },
-  verLabel: { fontSize: 10, color: '#7283A1', textTransform: 'uppercase', letterSpacing: '0.1em' },
-  verValue: { fontSize: 18, fontWeight: 600, color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace' },
-  patchNotesLink: { background: 'transparent', border: 'none', color: '#00D4FF', cursor: 'pointer', fontSize: 11, padding: 0, marginTop: 2, textAlign: 'left', fontFamily: 'Inter, sans-serif' },
-  checkBtn: { background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.3)', color: '#00D4FF', borderRadius: 6, padding: '8px 18px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 },
-  primaryBtn: { background: 'rgba(0,255,156,0.12)', border: '1px solid rgba(0,255,156,0.35)', color: '#00FF9C', borderRadius: 6, padding: '8px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' },
+  verLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  verValue: { fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace' },
+  patchNotesLink: { background: 'transparent', border: 'none', color: 'var(--cyan)', cursor: 'pointer', fontSize: 11, padding: 0, marginTop: 2, textAlign: 'left', fontFamily: 'Inter, sans-serif' },
+  checkBtn: { background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.3)', color: 'var(--cyan)', borderRadius: 6, padding: '8px 18px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 },
+  primaryBtn: { background: 'rgba(var(--green-rgb), 0.12)', border: '1px solid rgba(var(--green-rgb), 0.35)', color: 'var(--green)', borderRadius: 6, padding: '8px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' },
   btnOff: { opacity: 0.4, cursor: 'not-allowed' },
-  spinner: { width: 10, height: 10, borderRadius: '50%', border: '2px solid rgba(0,212,255,0.3)', borderTopColor: '#00D4FF', display: 'inline-block', animation: 'spin 0.7s linear infinite' },
-  note: { fontSize: 12, color: '#8892A4', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1.6 },
-  linkBtn: { background: 'transparent', border: 'none', color: '#00D4FF', cursor: 'pointer', fontSize: 12, padding: 0, fontFamily: 'JetBrains Mono, monospace' },
+  spinner: { width: 10, height: 10, borderRadius: '50%', border: '2px solid rgba(var(--cyan-rgb), 0.3)', borderTopColor: 'var(--cyan)', display: 'inline-block', animation: 'spin 0.7s linear infinite' },
+  note: { fontSize: 12, color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1.6 },
+  linkBtn: { background: 'transparent', border: 'none', color: 'var(--cyan)', cursor: 'pointer', fontSize: 12, padding: 0, fontFamily: 'JetBrains Mono, monospace' },
   progressWrap: { display: 'flex', alignItems: 'center', gap: 12 },
-  progressTrack: { flex: 1, height: 4, background: '#1A2235', borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: '100%', background: '#00D4FF', borderRadius: 2, transition: 'width 0.2s ease', boxShadow: '0 0 8px rgba(0,212,255,0.4)' },
-  progressPct: { fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#8892A4', width: 36, textAlign: 'right' },
-  autoRow: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', borderTop: '1px solid rgba(30,45,69,0.5)', paddingTop: 12 },
-  autoText: { fontSize: 12, color: '#8892A4' },
-  autoHint: { fontSize: 11, color: '#7283A1', marginTop: 4, marginLeft: 24 },
+  progressTrack: { flex: 1, height: 4, background: 'var(--bg-card)', borderRadius: 2, overflow: 'hidden' },
+  progressFill: { height: '100%', background: 'var(--cyan)', borderRadius: 2, transition: 'width 0.2s ease', boxShadow: '0 0 8px rgba(var(--cyan-rgb), 0.4)' },
+  progressPct: { fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-muted)', width: 36, textAlign: 'right' },
+  autoRow: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', borderTop: '1px solid rgba(var(--border-rgb), 0.5)', paddingTop: 12 },
+  autoText: { fontSize: 12, color: 'var(--text-muted)' },
+  autoHint: { fontSize: 11, color: 'var(--text-faint)', marginTop: 4, marginLeft: 24 },
 };
 
 function DetailRow({ label, value }) {

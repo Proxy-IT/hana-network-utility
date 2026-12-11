@@ -50,7 +50,7 @@ describe('classifyLatency', () => {
 
   it('returns a color and emoji alongside the tier', () => {
     const r = classifyLatency(10);
-    expect(r.color).toBe('#00D4FF');
+    expect(r.color).toBe('var(--cyan)');
     expect(r.emoji).toBe('✓');
   });
 });

@@ -100,6 +100,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // SSL Inspector — one-shot, so invoke rather than a start/stop stream pair
   sslInspect: (opts) => ipcRenderer.invoke('ssl-inspect', opts),
 
+  // Theme
+  getTheme:   ()     => ipcRenderer.invoke('theme-get'),
+  setTheme:   (mode) => ipcRenderer.invoke('theme-set', mode),
+  onThemeChanged: (cb) => ipcRenderer.on('theme-changed', (_e, state) => cb(state)),
+
   // Port Scanner
   startPortScan:          (opts) => ipcRenderer.send('portscan-start', opts),
   stopPortScan:           ()     => ipcRenderer.send('portscan-stop'),

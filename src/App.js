@@ -21,11 +21,11 @@ style.textContent = `
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 1; } 80% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(2.4); opacity: 0; } }
   @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-  input[type=range] { -webkit-appearance: none; height: 4px; border-radius: 2px; background: #1A2235; outline: none; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #00D4FF; cursor: pointer; box-shadow: 0 0 8px rgba(0,212,255,0.4); }
-  input:focus { border-color: rgba(0,212,255,0.4) !important; }
+  input[type=range] { -webkit-appearance: none; height: 4px; border-radius: 2px; background: var(--bg-card); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--cyan); cursor: pointer; box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.4); }
+  input:focus { border-color: rgba(var(--cyan-rgb), 0.4) !important; }
   button:hover:not(:disabled) { filter: brightness(1.15); }
-  select:focus { border-color: rgba(0,212,255,0.4) !important; outline: none; }
+  select:focus { border-color: rgba(var(--cyan-rgb), 0.4) !important; outline: none; }
 `;
 document.head.appendChild(style);
 
@@ -33,12 +33,47 @@ export default function App() {
   const [activeTab,  setActiveTab]  = useState('ping');
   const [sysInfo,    setSysInfo]    = useState(null);
   const [accepted,   setAccepted]   = useState(hasAccepted());
+  const [themeMode,  setThemeMode]  = useState('system');
 
   // Persistent state for stateful modules
   const [pingState,      setPingState]      = useState(defaultPingState);
   const [multiPingState, setMultiPingState] = useState(defaultMultiPingState);
   const [tcpPingState,   setTcpPingState]   = useState(defaultTcpPingState);
   const [sweepState,     setSweepState]     = useState(defaultSweepState);
+
+  // The resolved theme is written to <html data-theme>, which is what the token
+  // overrides in index.css key off. 'system' resolves in the main process via
+  // nativeTheme, so an OS switch arrives as an event rather than being polled.
+  useEffect(() => {
+    const apply = ({ mode, effective }) => {
+      if (mode) setThemeMode(mode);
+      document.documentElement.setAttribute('data-theme', effective);
+    };
+    if (window.electronAPI?.getTheme) {
+      window.electronAPI.getTheme().then(apply).catch(() => {});
+      window.electronAPI.onThemeChanged?.(apply);
+    } else {
+      // Browser demo mode has no main process; follow the OS directly.
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      const fromMq = () => apply({ mode: 'system', effective: mq.matches ? 'light' : 'dark' });
+      fromMq();
+      mq.addEventListener('change', fromMq);
+      return () => mq.removeEventListener('change', fromMq);
+    }
+  }, []);
+
+  function changeTheme(mode) {
+    setThemeMode(mode);
+    if (window.electronAPI?.setTheme) {
+      window.electronAPI.setTheme(mode).then(({ effective }) => {
+        document.documentElement.setAttribute('data-theme', effective);
+      }).catch(() => {});
+    } else {
+      const sysLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      const effective = mode === 'system' ? (sysLight ? 'light' : 'dark') : mode;
+      document.documentElement.setAttribute('data-theme', effective);
+    }
+  }
 
   useEffect(() => {
     if (window.electronAPI) {
@@ -71,7 +106,8 @@ export default function App() {
     <>
       {!accepted && <Disclaimer onAccept={() => setAccepted(true)} />}
       <div style={{ ...layout.app, filter: accepted ? 'none' : 'blur(4px)', pointerEvents: accepted ? 'auto' : 'none' }}>
-        <Sidebar active={activeTab} onSelect={setActiveTab} sysInfo={sysInfo} />
+        <Sidebar active={activeTab} onSelect={setActiveTab} sysInfo={sysInfo}
+                 themeMode={themeMode} onThemeChange={changeTheme} />
         <main style={layout.main}>
           <div style={layout.content}>
             {renderView()}

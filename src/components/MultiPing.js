@@ -259,8 +259,8 @@ export default function MultiPing({ state, setState }) {
       {/* Global status bar */}
       {running && hasAnyResults && (
         <div style={s.globalBar}>
-          <StatusPill count={upCount}   label="Up"   color="#00FF9C" />
-          <StatusPill count={downCount} label="Down" color="#FF4B6A" />
+          <StatusPill count={upCount}   label="Up"   color="var(--green)" />
+          <StatusPill count={downCount} label="Down" color="var(--red)" />
           <div style={{ flex: 1 }} />
           <div style={s.globalPulse}>
             <span style={s.globalDot} />
@@ -358,14 +358,14 @@ function HostCard({ host, data, running }) {
   // Error state — invalid host or backend rejection
   if (data.status === 'error') {
     return (
-      <div style={{ ...s.card, border: '1px solid rgba(255,75,106,0.3)', background: 'rgba(255,75,106,0.04)' }}>
+      <div style={{ ...s.card, border: '1px solid rgba(var(--red-rgb), 0.3)', background: 'rgba(var(--red-rgb), 0.04)' }}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:8 }}>
-          <div style={{ ...s.cardHost, color:'#FF4B6A' }}>{host}</div>
-          <span style={{ fontSize:11, fontWeight:600, color:'#FF4B6A', letterSpacing:'0.05em' }}>INVALID HOST</span>
+          <div style={{ ...s.cardHost, color:'var(--red)' }}>{host}</div>
+          <span style={{ fontSize:11, fontWeight:600, color:'var(--red)', letterSpacing:'0.05em' }}>INVALID HOST</span>
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-          <span style={{ fontSize:16, color:'#FF4B6A' }}>⚠</span>
-          <span style={{ fontSize:11, color:'#FF4B6A', fontFamily:'JetBrains Mono, monospace', lineHeight:1.5 }}>
+          <span style={{ fontSize:16, color:'var(--red)' }}>⚠</span>
+          <span style={{ fontSize:11, color:'var(--red)', fontFamily:'JetBrains Mono, monospace', lineHeight:1.5 }}>
             {data.errorMessage || 'Invalid hostname or IP address.'}
           </span>
         </div>
@@ -378,8 +378,8 @@ function HostCard({ host, data, running }) {
   const latInfo = rtt ? classifyLatency(rtt) : null;
 
   const cardColor = status === 'up'
-    ? { border: 'rgba(0,255,156,0.3)', bg: 'rgba(0,255,156,0.04)', dot: '#00FF9C', text: '#00FF9C' }
-    : { border: 'rgba(255,75,106,0.3)', bg: 'rgba(255,75,106,0.04)', dot: '#FF4B6A', text: '#FF4B6A' };
+    ? { border: 'rgba(var(--green-rgb), 0.3)', bg: 'rgba(var(--green-rgb), 0.04)', dot: 'var(--green)', text: 'var(--green)' }
+    : { border: 'rgba(var(--red-rgb), 0.3)', bg: 'rgba(var(--red-rgb), 0.04)', dot: 'var(--red)', text: 'var(--red)' };
 
   const statusLabel = status === 'up' ? 'Responding' : 'Not Responding';
 
@@ -393,7 +393,7 @@ function HostCard({ host, data, running }) {
       <div style={s.cardHeader}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ ...s.statusDot, background: cardColor.dot,
-            boxShadow: `0 0 8px ${cardColor.dot}66`,
+            boxShadow: `0 0 8px color-mix(in srgb, ${cardColor.dot} 40%, transparent)`,
             animation: status === 'up' ? 'pulse-dot 2s ease-in-out infinite' : 'none',
             transition: 'background 0.3s, box-shadow 0.3s',
           }} />
@@ -405,12 +405,12 @@ function HostCard({ host, data, running }) {
       {/* Main RTT display */}
       <div style={s.cardMain}>
         {status === 'down'
-          ? <span style={{ fontSize: 32, fontWeight: 700, color: '#FF4B6A', fontFamily: 'JetBrains Mono, monospace' }}>✗ Down</span>
+          ? <span style={{ fontSize: 32, fontWeight: 700, color: 'var(--red)', fontFamily: 'JetBrains Mono, monospace' }}>✗ Down</span>
           : <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-              <span style={{ fontSize: 32, fontWeight: 700, color: latInfo?.color || '#E8EDF5', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1 }}>
+              <span style={{ fontSize: 32, fontWeight: 700, color: latInfo?.color || 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1 }}>
                 {rtt != null ? rtt : '—'}
               </span>
-              <span style={{ fontSize: 14, color: '#8892A4', fontFamily: 'JetBrains Mono, monospace' }}>ms</span>
+              <span style={{ fontSize: 14, color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' }}>ms</span>
               {latInfo && <span style={{ fontSize: 11, color: latInfo.color, fontWeight: 500, marginLeft: 4 }}>{latInfo.tier}</span>}
             </div>
         }
@@ -427,11 +427,11 @@ function HostCard({ host, data, running }) {
         </div>
         <div style={s.cardStat}>
           <span style={s.cardStatLabel}>Lost</span>
-          <span style={{ ...s.cardStatVal, color: lost > 0 ? '#FF4B6A' : '#8892A4' }}>{lost}</span>
+          <span style={{ ...s.cardStatVal, color: lost > 0 ? 'var(--red)' : 'var(--text-muted)' }}>{lost}</span>
         </div>
         <div style={s.cardStat}>
           <span style={s.cardStatLabel}>Loss</span>
-          <span style={{ ...s.cardStatVal, color: parseFloat(loss) > 0 ? '#FF4B6A' : '#8892A4' }}>{loss}%</span>
+          <span style={{ ...s.cardStatVal, color: parseFloat(loss) > 0 ? 'var(--red)' : 'var(--text-muted)' }}>{loss}%</span>
         </div>
         <div style={s.cardStat}>
           <span style={s.cardStatLabel}>Last seen</span>
@@ -457,9 +457,9 @@ function Sparkline({ history }) {
           if (h.timeout) {
             return (
               <g key={i}>
-                <rect x={x} y={0} width={BAR_W} height={H} fill="rgba(255,75,106,0.08)" rx="1" />
+                <rect x={x} y={0} width={BAR_W} height={H} fill="rgba(var(--red-rgb), 0.08)" rx="1" />
                 <line x1={x + BAR_W / 2} y1={4} x2={x + BAR_W / 2} y2={H - 4}
-                  stroke="#FF4B6A" strokeWidth="1.5" strokeDasharray="2 2" />
+                  stroke="var(--red)" strokeWidth="1.5" strokeDasharray="2 2" />
               </g>
             );
           }
@@ -472,8 +472,8 @@ function Sparkline({ history }) {
         })}
       </svg>
       <div style={s.sparkLegend}>
-        <span style={{ color: '#00FF9C', fontSize: 9 }}>▮ Reply</span>
-        <span style={{ color: '#FF4B6A', fontSize: 9 }}>| Timeout</span>
+        <span style={{ color: 'var(--green)', fontSize: 9 }}>▮ Reply</span>
+        <span style={{ color: 'var(--red)', fontSize: 9 }}>| Timeout</span>
       </div>
     </div>
   );
@@ -482,7 +482,7 @@ function Sparkline({ history }) {
 // ── Status Pill ───────────────────────────────────────────────────────────────
 function StatusPill({ count, label, color }) {
   return (
-    <div style={{ ...s.pill, borderColor: color + '44', background: color + '11' }}>
+    <div style={{ ...s.pill, borderColor: `color-mix(in srgb, ${color} 26.667%, transparent)`, background: `color-mix(in srgb, ${color} 6.667%, transparent)` }}>
       <span style={{ ...s.pillCount, color }}>{count}</span>
       <span style={{ ...s.pillLabel, color }}>{label}</span>
     </div>

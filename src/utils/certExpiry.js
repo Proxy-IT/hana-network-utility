@@ -8,7 +8,7 @@
 
 export function classifyCertExpiry(daysRemaining) {
   if (daysRemaining == null || isNaN(daysRemaining)) return null;
-  if (daysRemaining < 30)  return { tier: 'Critical',      color: '#FF4B6A' };
-  if (daysRemaining <= 60) return { tier: 'Expiring Soon', color: '#FFB020' };
-  return                   { tier: 'Healthy',              color: '#00FF9C' };
+  if (daysRemaining < 30)  return { tier: 'Critical',      color: 'var(--red)' };
+  if (daysRemaining <= 60) return { tier: 'Expiring Soon', color: 'var(--amber)' };
+  return                   { tier: 'Healthy',              color: 'var(--green)' };
 }

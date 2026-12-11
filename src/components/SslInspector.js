@@ -55,7 +55,7 @@ const DEMO_EXTENDED = {
 };
 
 const STATUS_ICON = { pass: '✓', fail: '✗', info: 'ℹ' };
-const STATUS_COLOR = { pass: '#00FF9C', fail: '#FF4B6A', info: '#8892A4' };
+const STATUS_COLOR = { pass: 'var(--green)', fail: 'var(--red)', info: 'var(--text-muted)' };
 
 // Numbered when there is more than one intermediate — otherwise a four-link
 // chain renders two identical "Intermediate" tabs with nothing to tell them apart.
@@ -258,7 +258,7 @@ export default function SslInspector() {
       {result && (
         <div style={s.statRow}>
           <StatCard label="Expires" value={expiryLabel(cert.daysRemaining)}
-            sub={expirySub(cert.daysRemaining, cert.validTo)} color={certInfo ? certInfo.color : '#E8EDF5'} badge={certInfo ? certInfo.tier : null} />
+            sub={expirySub(cert.daysRemaining, cert.validTo)} color={certInfo ? certInfo.color : 'var(--text-primary)'} badge={certInfo ? certInfo.tier : null} />
           <StatCard label="Issued By" value={cert.issuerCN || cert.issuerO || '—'} sub={cert.issuerO && cert.issuerCN ? cert.issuerO : ''} />
           <StatCard label="Protocol" value={result.protocol || '—'} />
         </div>
@@ -272,7 +272,7 @@ export default function SslInspector() {
               <div key={f.id} style={s.findingRow}>
                 <span style={{ ...s.findingIcon, color: STATUS_COLOR[f.status] }}>{STATUS_ICON[f.status]}</span>
                 <span style={s.findingLabel}>{f.label}</span>
-                <span style={{ ...s.findingDetail, color: f.status === 'fail' ? '#FF4B6A' : '#E8EDF5' }}>{f.detail}</span>
+                <span style={{ ...s.findingDetail, color: f.status === 'fail' ? 'var(--red)' : 'var(--text-primary)' }}>{f.detail}</span>
               </div>
             ))}
           </div>
@@ -281,7 +281,7 @@ export default function SslInspector() {
 
       {result && !result.extended && (
         <div style={s.hintRow}>
-          Tick <strong style={{ color: '#00D4FF' }}>Inspect TLS</strong> and inspect again for chain, trust, hostname, cipher and OCSP checks.
+          Tick <strong style={{ color: 'var(--cyan)' }}>Inspect TLS</strong> and inspect again for chain, trust, hostname, cipher and OCSP checks.
         </div>
       )}
 
@@ -359,8 +359,8 @@ function StatCard({ label, value, sub, color, badge }) {
   return (
     <div style={s.statCard}>
       <div style={s.statLabel}>{label}</div>
-      <div style={{ ...s.statValue, color: color || '#E8EDF5' }}>{value}</div>
-      {badge && <div style={{ ...s.statBadge, color: color, background: (color || '#8892A4') + '18', border: `1px solid ${color}44` }}>{badge}</div>}
+      <div style={{ ...s.statValue, color: color || 'var(--text-primary)' }}>{value}</div>
+      {badge && <div style={{ ...s.statBadge, color: color, background: `color-mix(in srgb, ${color || 'var(--text-muted)'} 9.412%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 26.667%, transparent)` }}>{badge}</div>}
       {sub && <div style={s.statSub}>{sub}</div>}
     </div>
   );

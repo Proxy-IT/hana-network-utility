@@ -95,16 +95,29 @@ function createWindow() {
     });
   });
 
+  // An OS theme switch while in 'system' mode has to reach the renderer; a
+  // stored preference cannot cover it.
+  theme.onChange((state) => {
+    if (!win.isDestroyed()) win.webContents.send('theme-changed', state);
+  });
+
   win.on('ready-to-show', () => win.show());
 }
 
 app.whenReady().then(() => {
+  // Before the window exists, so the first paint is already the right theme
+  // rather than flashing the wrong one.
+  theme.init();
   createWindow();
   updater.init();
   updater.maybeRunStartupCheck();  // no-op unless the user opted in (default off)
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+
+// ── THEME IPC ────────────────────────────────────────────────────────────────
+ipcMain.handle('theme-get', () => theme.getState());
+ipcMain.handle('theme-set', (event, mode) => theme.setMode(mode));
 
 // ── AUTO-UPDATER IPC ─────────────────────────────────────────────────────────
 // Thin delegators to electron/updater.js. Registered here (not in the module)
@@ -129,6 +142,7 @@ const isWin = process.platform === 'win32';
 // and to say what actually went wrong.
 // Name-resolution watchdog. Lives in its own module so it can be unit tested
 // under plain Node; main.js supplies the IP-literal test.
+const theme = require('./theme');
 const { armResolveWatchdog } = require('./resolveWatchdog');
 const armResolve = (host, onStall) =>
   armResolveWatchdog({ host, onStall, isIpLiteral: (h) => isValidIpv4(h) || isValidIpv6(h) });

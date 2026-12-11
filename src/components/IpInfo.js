@@ -22,7 +22,7 @@ const DEMO_INTERFACES = {
 };
 
 const TYPE_LABEL = { wired: 'Wired', wifi: 'Wi-Fi', other: 'Other', unknown: 'Unknown' };
-const TYPE_COLOR = { wired: '#00D4FF', wifi: '#00FF9C', other: '#FFB020', unknown: '#7283A1' };
+const TYPE_COLOR = { wired: 'var(--cyan)', wifi: 'var(--green)', other: 'var(--amber)', unknown: 'var(--text-faint)' };
 
 const INSTRUCTIONS = {
   title: 'How to use IP Info & WhoIs',
@@ -238,7 +238,7 @@ export default function IpInfo() {
           <ErrorBox message="No active network interfaces found." />
         )}
         {!localLoading && classificationFailed && localIfaces.length > 0 && (
-          <div style={{ fontSize: 11, color: '#FFB020' }}>
+          <div style={{ fontSize: 11, color: 'var(--amber)' }}>
             ⚠ Couldn't determine wired vs WiFi for your interfaces — showing all as "Unknown." The interface below may not be your preferred connection.
           </div>
         )}
@@ -508,7 +508,7 @@ function LoadingBar({ label }) {
   return (
     <div style={s.loadingBar}>
       <span style={s.spinner} />
-      <span style={{ color: '#8892A4', fontSize: 12, fontFamily: 'JetBrains Mono, monospace' }}>{label}</span>
+      <span style={{ color: 'var(--text-muted)', fontSize: 12, fontFamily: 'JetBrains Mono, monospace' }}>{label}</span>
     </div>
   );
 }
@@ -516,7 +516,7 @@ function LoadingBar({ label }) {
 function ErrorBox({ message }) {
   return (
     <div style={s.errorBox}>
-      <span style={{ color: '#FF4B6A', marginRight: 8, flexShrink: 0 }}>✗</span>
+      <span style={{ color: 'var(--red)', marginRight: 8, flexShrink: 0 }}>✗</span>
       <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>{message}</span>
     </div>
   );

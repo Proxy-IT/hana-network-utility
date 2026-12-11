@@ -24,9 +24,9 @@ describe('classifyCertExpiry', () => {
   });
 
   it('returns the correct colors', () => {
-    expect(classifyCertExpiry(90).color).toBe('#00FF9C');
-    expect(classifyCertExpiry(45).color).toBe('#FFB020');
-    expect(classifyCertExpiry(10).color).toBe('#FF4B6A');
+    expect(classifyCertExpiry(90).color).toBe('var(--green)');
+    expect(classifyCertExpiry(45).color).toBe('var(--amber)');
+    expect(classifyCertExpiry(10).color).toBe('var(--red)');
   });
 
   it('returns null for missing/unparseable input', () => {

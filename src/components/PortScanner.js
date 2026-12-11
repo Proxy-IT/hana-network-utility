@@ -217,7 +217,7 @@ export default function PortScanner() {
         <p style={s.disclaimerText}>
           Port scanning a host without authorization may be illegal under the Computer Fraud
           and Abuse Act (CFAA), the UK Computer Misuse Act, and equivalent laws worldwide.
-          Only scan hosts on networks you own or have <strong style={{ color: '#FFB020' }}>explicit written permission</strong> to test.
+          Only scan hosts on networks you own or have <strong style={{ color: 'var(--amber)' }}>explicit written permission</strong> to test.
           Scanning internet-facing IP addresses you do not own — including servers, routers,
           or any device belonging to another person or organization — is unauthorized access
           and may result in criminal prosecution. The developer of Hana accepts no liability
@@ -228,9 +228,9 @@ export default function PortScanner() {
             type="checkbox"
             checked={disclaimer}
             onChange={e => setDisclaimer(e.target.checked)}
-            style={{ accentColor: '#FFB020', cursor: 'pointer' }}
+            style={{ accentColor: 'var(--amber)', cursor: 'pointer' }}
           />
-          <span style={{ fontSize: 12, color: '#E8EDF5', marginLeft: 8 }}>
+          <span style={{ fontSize: 12, color: 'var(--text-primary)', marginLeft: 8 }}>
             I confirm I have authorization to scan the target host
           </span>
         </label>
@@ -337,10 +337,10 @@ export default function PortScanner() {
       {/* Summary stats */}
       {results.length > 0 && (
         <div style={s.statsRow}>
-          <StatCard label="Scanned"  value={results.length}       color="#8892A4" />
-          <StatCard label="Open"     value={openPorts.length}     color="#00FF9C" />
-          <StatCard label="Closed"   value={closedPorts.length}   color="#7283A1" />
-          <StatCard label="Filtered" value={filteredPorts.length} color="#FFB020" />
+          <StatCard label="Scanned"  value={results.length}       color="var(--text-muted)" />
+          <StatCard label="Open"     value={openPorts.length}     color="var(--green)" />
+          <StatCard label="Closed"   value={closedPorts.length}   color="var(--text-faint)" />
+          <StatCard label="Filtered" value={filteredPorts.length} color="var(--amber)" />
         </div>
       )}
 
@@ -355,17 +355,17 @@ export default function PortScanner() {
               <span style={{ width: 100 }}>STATUS</span>
             </div>
             {sortedResults.map((r, i) => {
-              const color = r.status === 'open' ? '#00FF9C' : r.status === 'filtered' ? '#FFB020' : '#7283A1';
+              const color = r.status === 'open' ? 'var(--green)' : r.status === 'filtered' ? 'var(--amber)' : 'var(--text-faint)';
               return (
                 <div key={i} style={{ ...s.row, ...(r.status === 'open' ? s.rowOpen : {}) }}>
-                  <span style={{ width: 70, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: r.status === 'open' ? 600 : 400, color: r.status === 'open' ? '#E8EDF5' : '#7283A1' }}>
+                  <span style={{ width: 70, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: r.status === 'open' ? 600 : 400, color: r.status === 'open' ? 'var(--text-primary)' : 'var(--text-faint)' }}>
                     {r.port}
                   </span>
-                  <span style={{ flex: 1, fontSize: 12, color: r.status === 'open' ? '#E8EDF5' : '#7283A1', fontFamily: 'JetBrains Mono, monospace' }}>
+                  <span style={{ flex: 1, fontSize: 12, color: r.status === 'open' ? 'var(--text-primary)' : 'var(--text-faint)', fontFamily: 'JetBrains Mono, monospace' }}>
                     {r.service}
                   </span>
                   <span style={{ width: 100 }}>
-                    <span style={{ ...s.statusBadge, color, borderColor: color + '44', background: color + '11' }}>
+                    <span style={{ ...s.statusBadge, color, borderColor: `color-mix(in srgb, ${color} 26.667%, transparent)`, background: `color-mix(in srgb, ${color} 6.667%, transparent)` }}>
                       {r.status === 'open' ? '● Open' : r.status === 'filtered' ? '◐ Filtered' : '○ Closed'}
                     </span>
                   </span>

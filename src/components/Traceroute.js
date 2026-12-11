@@ -149,11 +149,11 @@ export default function Traceroute() {
       {running && (
         <div style={s.status}>
           <span style={s.statusDot} />
-          Tracing route to <span style={{ color:'#00D4FF', marginLeft:6 }}>{host}</span>…
+          Tracing route to <span style={{ color:'var(--cyan)', marginLeft:6 }}>{host}</span>…
         </div>
       )}
       {done && hops.length > 0 && (
-        <div style={{ color:'#00FF9C', fontSize:12, fontFamily:'JetBrains Mono, monospace' }}>
+        <div style={{ color:'var(--green)', fontSize:12, fontFamily:'JetBrains Mono, monospace' }}>
           ✓ Trace complete — {hops.filter(h => h.hop).length} hops
         </div>
       )}
@@ -166,17 +166,17 @@ export default function Traceroute() {
 
 function HopRow({ hop }) {
   const avg = hop.rtts?.length ? hop.rtts.reduce((a,b)=>a+b,0)/hop.rtts.length : null;
-  const color = avg ? (avg<20?'#00FF9C':avg<80?'#00D4FF':avg<150?'#FFB020':'#FF4B6A') : '#7283A1';
+  const color = avg ? (avg<20?'var(--green)':avg<80?'var(--cyan)':avg<150?'var(--amber)':'var(--red)') : 'var(--text-faint)';
   return (
     <div style={s.row}>
-      <span style={{ width:36, color:'#7283A1', fontSize:11 }}>{hop.hop}</span>
-      <span style={{ flex:1, color:'#E8EDF5', overflow:'hidden', textOverflow:'ellipsis' }}>
-        {hop.timeout ? <span style={{ color:'#7283A1' }}>* * *  (no response)</span> : hop.host || <span style={{ color:'#7283A1' }}>—</span>}
+      <span style={{ width:36, color:'var(--text-faint)', fontSize:11 }}>{hop.hop}</span>
+      <span style={{ flex:1, color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis' }}>
+        {hop.timeout ? <span style={{ color:'var(--text-faint)' }}>* * *  (no response)</span> : hop.host || <span style={{ color:'var(--text-faint)' }}>—</span>}
       </span>
-      <span style={{ width:130, color:'#8892A4', fontSize:11 }}>{hop.ip || '—'}</span>
+      <span style={{ width:130, color:'var(--text-muted)', fontSize:11 }}>{hop.ip || '—'}</span>
       {[0,1,2].map(j => (
         <span key={j} style={{ width:80, textAlign:'right', color, fontSize:11 }}>
-          {hop.rtts?.[j] != null ? `${hop.rtts[j]} ms` : <span style={{ color:'#7283A1' }}>*</span>}
+          {hop.rtts?.[j] != null ? `${hop.rtts[j]} ms` : <span style={{ color:'var(--text-faint)' }}>*</span>}
         </span>
       ))}
     </div>

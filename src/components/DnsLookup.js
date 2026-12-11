@@ -14,13 +14,13 @@ const DNS_SERVERS = [
 const RECORD_TYPES = ['ALL', 'A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'PTR'];
 
 const TYPE_COLORS = {
-  A:     '#00D4FF',
-  AAAA:  '#00D4FF',
-  CNAME: '#FFB020',
-  MX:    '#00FF9C',
-  TXT:   '#8892A4',
-  NS:    '#FF8C42',
-  PTR:   '#C084FC',
+  A:     'var(--cyan)',
+  AAAA:  'var(--cyan)',
+  CNAME: 'var(--amber)',
+  MX:    'var(--green)',
+  TXT:   'var(--text-muted)',
+  NS:    'var(--orange)',
+  PTR:   'var(--purple)',
 };
 
 const INSTRUCTIONS = {
@@ -210,15 +210,15 @@ export default function DnsLookup() {
             {results.map((r, i) => (
               <div key={i} style={s.row}>
                 <span style={{ width: 60 }}>
-                  <span style={{ ...s.typeBadge, background: (TYPE_COLORS[r.type] || '#8892A4') + '18', color: TYPE_COLORS[r.type] || '#8892A4', border: `1px solid ${TYPE_COLORS[r.type] || '#8892A4'}44` }}>
+                  <span style={{ ...s.typeBadge, background: `color-mix(in srgb, ${TYPE_COLORS[r.type] || 'var(--text-muted)'} 9.412%, transparent)`, color: TYPE_COLORS[r.type] || 'var(--text-muted)', border: `1px solid color-mix(in srgb, ${TYPE_COLORS[r.type] || 'var(--text-muted)'} 26.667%, transparent)` }}>
                     {r.type}
                   </span>
                 </span>
-                <span style={{ flex: 1, color: '#E8EDF5', wordBreak: 'break-all', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>{r.value}</span>
-                <span style={{ width: 80, color: '#8892A4', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>
+                <span style={{ flex: 1, color: 'var(--text-primary)', wordBreak: 'break-all', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>{r.value}</span>
+                <span style={{ width: 80, color: 'var(--text-muted)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>
                   {r.priority != null ? r.priority : '—'}
                 </span>
-                <span style={{ width: 80, textAlign: 'right', color: '#7283A1', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>
+                <span style={{ width: 80, textAlign: 'right', color: 'var(--text-faint)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>
                   {r.ttl != null ? `${r.ttl}s` : '—'}
                 </span>
               </div>

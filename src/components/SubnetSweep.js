@@ -285,7 +285,7 @@ export default function SubnetSweep({ state, setState }) {
             value={start} onChange={e => setStart(e.target.value)} disabled={running} />
           <span style={s.hint}>1 – 254</span>
         </div>
-        <div style={{ alignSelf:'center', color:'#7283A1', fontSize:18, paddingTop:6 }}>→</div>
+        <div style={{ alignSelf:'center', color:'var(--text-faint)', fontSize:18, paddingTop:6 }}>→</div>
         <div style={s.fg}>
           <label style={s.label}>TO (4th octet)</label>
           <input style={{ ...s.input, width:72 }} type="number" min="1" max="254"
@@ -312,7 +312,7 @@ export default function SubnetSweep({ state, setState }) {
               return parsed ? (
                 <div style={{ alignSelf:'center', display:'flex', flexDirection:'column', gap:4, paddingTop:6 }}>
                   <div style={s.countBadge}>{parsed.totalHosts.toLocaleString()} hosts</div>
-                  <span style={{ fontSize:10, color:'#7283A1', fontFamily:'JetBrains Mono, monospace', textAlign:'center' }}>
+                  <span style={{ fontSize:10, color:'var(--text-faint)', fontFamily:'JetBrains Mono, monospace', textAlign:'center' }}>
                     {parsed.firstHost} → {parsed.lastHost}
                   </span>
                 </div>
@@ -334,7 +334,7 @@ export default function SubnetSweep({ state, setState }) {
       {mode === 'range' && baseIp && start && end && !running && !done && (
         <div style={s.preview}>
           Will scan <code style={s.previewCode}>{baseIp}.{start}</code>
-          <span style={{ color:'#7283A1', margin:'0 8px' }}>→</span>
+          <span style={{ color:'var(--text-faint)', margin:'0 8px' }}>→</span>
           <code style={s.previewCode}>{baseIp}.{end}</code>
         </div>
       )}
@@ -372,9 +372,9 @@ export default function SubnetSweep({ state, setState }) {
       {/* Summary stats */}
       {results.length > 0 && (
         <div style={s.statsRow}>
-          <StatCard label="Scanned"     value={results.length} color="#8892A4" />
-          <StatCard label="Live"        value={alive.length}   color="#00FF9C" />
-          <StatCard label="No Response" value={dead.length}    color="#7283A1" />
+          <StatCard label="Scanned"     value={results.length} color="var(--text-muted)" />
+          <StatCard label="Live"        value={alive.length}   color="var(--green)" />
+          <StatCard label="No Response" value={dead.length}    color="var(--text-faint)" />
         </div>
       )}
 
@@ -391,13 +391,13 @@ export default function SubnetSweep({ state, setState }) {
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                 <input type="checkbox" checked={liveOnly}
                   onChange={e => set({ liveOnly: e.target.checked, displayLimit: 254 })}
-                  style={{ accentColor: '#00D4FF', cursor: 'pointer' }} />
-                <span style={{ fontSize: 12, color: '#8892A4' }}>Live hosts only</span>
+                  style={{ accentColor: 'var(--cyan)', cursor: 'pointer' }} />
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Live hosts only</span>
               </label>
               <div style={s.legend}>
-                <span style={s.legendDot('#00FF9C')} />
+                <span style={s.legendDot('var(--green)')} />
                 <span style={s.legendText}>Live</span>
-                <span style={s.legendDot('#7283A1')} />
+                <span style={s.legendDot('var(--text-faint)')} />
                 <span style={s.legendText}>No response</span>
               </div>
             </div>
@@ -405,11 +405,11 @@ export default function SubnetSweep({ state, setState }) {
           <div style={s.resultGrid}>
             {visible.map(r => (
               <div key={r.ip} style={{ ...s.resultRow, ...(r.alive ? s.resultRowAlive : s.resultRowDead) }}>
-                <span style={{ ...s.resultDot, background: r.alive ? '#00FF9C' : '#2A3A50', boxShadow: r.alive ? '0 0 5px rgba(0,255,156,0.4)' : 'none' }} />
-                <span style={{ ...s.resultIp, color: r.alive ? '#00FF9C' : '#7283A1' }}>
+                <span style={{ ...s.resultDot, background: r.alive ? 'var(--green)' : 'var(--border-mid)', boxShadow: r.alive ? '0 0 5px rgba(var(--green-rgb), 0.4)' : 'none' }} />
+                <span style={{ ...s.resultIp, color: r.alive ? 'var(--green)' : 'var(--text-faint)' }}>
                   {r.ip}
                 </span>
-                <span style={{ ...s.resultStatus, color: r.alive ? '#00FF9C' : '#2A3A50' }}>
+                <span style={{ ...s.resultStatus, color: r.alive ? 'var(--green)' : 'var(--border-mid)' }}>
                   {r.alive ? 'Live' : 'No response'}
                 </span>
               </div>

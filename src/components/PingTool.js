@@ -397,18 +397,18 @@ export default function PingTool({ state, setState }) {
               {state.lines.map((line, i) => (
                 <div key={i} style={s.liveLine}>
                   {line.rtt != null && !line.timeout && !line.unreachable && (
-                    <span style={{ ...s.lineRtt, color: '#00FF9C' }}>
+                    <span style={{ ...s.lineRtt, color: 'var(--green)' }}>
                       {line.rtt} ms
                     </span>
                   )}
                   {(line.timeout || line.unreachable) && (
-                    <span style={{ color: '#FF4B6A', marginRight: 8, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, flexShrink: 0 }}>
+                    <span style={{ color: 'var(--red)', marginRight: 8, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, flexShrink: 0 }}>
                       ✗ {line.unreachable ? 'Unreachable' : 'Timeout'}
                     </span>
                   )}
                   <span style={{
                     fontFamily: 'JetBrains Mono, monospace', fontSize: 11,
-                    color: (line.isErr || line.timeout || line.unreachable) ? '#FF4B6A' : line.rtt != null ? '#8892A4' : '#7283A1',
+                    color: (line.isErr || line.timeout || line.unreachable) ? 'var(--red)' : line.rtt != null ? 'var(--text-muted)' : 'var(--text-faint)',
                     flex: 1,
                   }}>
                     {line.rtt != null && !line.timeout && !line.unreachable
@@ -429,7 +429,7 @@ export default function PingTool({ state, setState }) {
               <StatCard label="Max RTT" value={state.summary.max != null ? `${state.summary.max} ms` : '—'} />
               <StatCard label="Loss"
                 value={state.summary.allUnreachable ? '100%' : state.summary.packetLoss != null ? `${state.summary.packetLoss}%` : '—'}
-                color={state.summary.allUnreachable || state.summary.packetLoss > 0 ? '#FF4B6A' : '#00FF9C'} />
+                color={state.summary.allUnreachable || state.summary.packetLoss > 0 ? 'var(--red)' : 'var(--green)'} />
             </div>
           )}
 
@@ -444,19 +444,19 @@ export default function PingTool({ state, setState }) {
         <>
           {state.liveStats && (
             <div style={s.statsRow}>
-              <StatCard label="Min RTT"     value={state.liveStats.min != null ? `${state.liveStats.min} ms` : '—'} color="#00FF9C" />
+              <StatCard label="Min RTT"     value={state.liveStats.min != null ? `${state.liveStats.min} ms` : '—'} color="var(--green)" />
               <StatCard label="Avg RTT"     value={state.liveStats.avg != null ? `${state.liveStats.avg} ms` : '—'} color={latInfo?.color} badge={latInfo?.tier} />
-              <StatCard label="Max RTT"     value={state.liveStats.max != null ? `${state.liveStats.max} ms` : '—'} color="#FFB020" />
+              <StatCard label="Max RTT"     value={state.liveStats.max != null ? `${state.liveStats.max} ms` : '—'} color="var(--amber)" />
               <StatCard label="Sent / Lost" value={`${state.liveStats.sent} / ${state.liveStats.lost}`}
                 sub={`${state.liveStats.loss}% loss`}
-                color={state.liveStats.lost > 0 ? '#FF4B6A' : '#00FF9C'} />
+                color={state.liveStats.lost > 0 ? 'var(--red)' : 'var(--green)'} />
             </div>
           )}
           {state.samples.length > 0 && (
             <div style={s.section}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
                 <span style={s.sectionLabel}>LIVE RTT GRAPH</span>
-                <span style={{ fontSize:10, color:'#7283A1', fontFamily:'JetBrains Mono, monospace' }}>
+                <span style={{ fontSize:10, color:'var(--text-faint)', fontFamily:'JetBrains Mono, monospace' }}>
                   last {state.samples.length}/{MAX_SAMPLES} samples
                 </span>
               </div>
@@ -471,11 +471,11 @@ export default function PingTool({ state, setState }) {
                   <div key={s2.seq} style={{ ...s.logRow, opacity: Math.max(0.25, 1 - i * 0.07) }}>
                     <span style={s.logSeq}>#{s2.seq}</span>
                     {s2.timeout
-                      ? <span style={{ color:'#FF4B6A' }}>Request timed out</span>
+                      ? <span style={{ color:'var(--red)' }}>Request timed out</span>
                       : <>
-                          <span style={{ color: '#00FF9C', minWidth: 60 }}>{s2.rtt} ms</span>
+                          <span style={{ color: 'var(--green)', minWidth: 60 }}>{s2.rtt} ms</span>
                           <span style={s.logBar}>
-                            <span style={{ ...s.logBarFill, width: Math.min(100,(s2.rtt/200)*100)+'%', background: '#00FF9C' }} />
+                            <span style={{ ...s.logBarFill, width: Math.min(100,(s2.rtt/200)*100)+'%', background: 'var(--green)' }} />
                           </span>
                         </>
                     }
@@ -500,8 +500,8 @@ function StatCard({ label, value, sub, color, badge }) {
   return (
     <div style={s.card}>
       <div style={s.cardLabel}>{label}</div>
-      <div style={{ ...s.cardValue, color: color || '#E8EDF5' }}>{value}</div>
-      {sub   && <div style={{ fontSize:11, color:'#8892A4', marginTop:3 }}>{sub}</div>}
+      <div style={{ ...s.cardValue, color: color || 'var(--text-primary)' }}>{value}</div>
+      {sub   && <div style={{ fontSize:11, color:'var(--text-muted)', marginTop:3 }}>{sub}</div>}
       {badge && <div style={{ fontSize:11, color, marginTop:3, fontWeight:500 }}>{badge}</div>}
     </div>
   );
@@ -529,28 +529,28 @@ function RttGraph({ samples }) {
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display:'block' }}>
         {[0,0.5,1].map((f,i) => (
           <line key={i} x1={PAD} y1={PAD+f*(H-PAD*2)} x2={W-PAD} y2={PAD+f*(H-PAD*2)}
-            stroke="#1E2D45" strokeWidth="0.5" strokeDasharray="4 4" />
+            stroke="var(--border)" strokeWidth="0.5" strokeDasharray="4 4" />
         ))}
         {pathD && firstValid && lastValid && (
           <path d={`${pathD} L ${lastValid.x} ${H-PAD} L ${firstValid.x} ${H-PAD} Z`}
-            fill="rgba(0,212,255,0.06)" />
+            fill="rgba(var(--cyan-rgb), 0.06)" />
         )}
-        {pathD && <path d={pathD} fill="none" stroke="#00D4FF" strokeWidth="1.5"
+        {pathD && <path d={pathD} fill="none" stroke="var(--cyan)" strokeWidth="1.5"
           strokeLinejoin="round" strokeLinecap="round" />}
         {points.map((p,i) => p.timeout
-          ? <line key={i} x1={p.x} y1={PAD} x2={p.x} y2={H-PAD} stroke="#FF4B6A"
+          ? <line key={i} x1={p.x} y1={PAD} x2={p.x} y2={H-PAD} stroke="var(--red)"
               strokeWidth="1" strokeDasharray="2 2" opacity="0.5" />
           : <circle key={i} cx={p.x} cy={p.y} r="2.5"
-              fill="#00FF9C" opacity="0.9" />
+              fill="var(--green)" opacity="0.9" />
         )}
         {[maxRtt,maxRtt/2,0].map((v,i) => (
-          <text key={i} x={W-2} y={PAD+(i/2)*(H-PAD*2)+4} fontSize="9" fill="#7283A1"
+          <text key={i} x={W-2} y={PAD+(i/2)*(H-PAD*2)+4} fontSize="9" fill="var(--text-faint)"
             fontFamily="JetBrains Mono, monospace" textAnchor="end">{Math.round(v)}ms</text>
         ))}
       </svg>
       <div style={{ display:'flex', gap:16, marginTop:6, paddingLeft:4 }}>
-        <span style={{ color:'#00D4FF', fontSize:10 }}>— RTT</span>
-        <span style={{ color:'#FF4B6A', fontSize:10 }}>| Timeout</span>
+        <span style={{ color:'var(--cyan)', fontSize:10 }}>— RTT</span>
+        <span style={{ color:'var(--red)', fontSize:10 }}>| Timeout</span>
       </div>
     </div>
   );

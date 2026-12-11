@@ -11,10 +11,10 @@ const MAX_DISPLAY  = 60;    // graph/recent-results display window
 const MAX_ATTEMPTS = 86400; // 24 hours of headroom at 1 attempt/sec before capping the stats-backing array
 
 const STATUS_COLOR = {
-  success: '#00FF9C',
-  timeout: '#FFB020', 'tls-timeout': '#FFB020', 'dns-timeout': '#FFB020',
-  refused: '#7283A1',
-  unreachable: '#FF4B6A', reset: '#FF4B6A', 'dns-error': '#FF4B6A', 'tls-error': '#FF4B6A', error: '#FF4B6A',
+  success: 'var(--green)',
+  timeout: 'var(--amber)', 'tls-timeout': 'var(--amber)', 'dns-timeout': 'var(--amber)',
+  refused: 'var(--text-faint)',
+  unreachable: 'var(--red)', reset: 'var(--red)', 'dns-error': 'var(--red)', 'tls-error': 'var(--red)', error: 'var(--red)',
 };
 const STATUS_LABEL = {
   success: 'Success', timeout: 'Timeout', 'tls-timeout': 'TLS Timeout', 'dns-timeout': 'DNS Timeout', refused: 'Refused',
@@ -229,8 +229,8 @@ export default function TcpPing({ state, setState }) {
           <label style={s.label}>TLS</label>
           <label style={s.checkboxRow}>
             <input type="checkbox" checked={state.useTls} disabled={state.running}
-              onChange={e => set({ useTls: e.target.checked })} style={{ accentColor: '#00D4FF', cursor: 'pointer' }} />
-            <span style={{ fontSize: 12, color: '#8892A4' }}>Time TLS handshake</span>
+              onChange={e => set({ useTls: e.target.checked })} style={{ accentColor: 'var(--cyan)', cursor: 'pointer' }} />
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Time TLS handshake</span>
           </label>
         </div>
         <div style={s.fg}>
@@ -282,8 +282,8 @@ export default function TcpPing({ state, setState }) {
           <StatCard label="Avg" value={stats.avg != null ? `${stats.avg} ms` : '—'} color={latInfo?.color} badge={latInfo?.tier} />
           <StatCard label="Max" value={stats.max != null ? `${stats.max} ms` : '—'} />
           <StatCard label="Jitter" value={stats.jitter != null ? `${stats.jitter} ms` : '—'} />
-          <StatCard label="Sent / Lost" value={`${stats.sent} / ${stats.lost}`} sub={`${stats.loss}% loss`} color={stats.lost > 0 ? '#FF4B6A' : '#00FF9C'} />
-          <StatCard label="Longest Fail Streak" value={stats.longestFailStreak} color={stats.longestFailStreak > 0 ? '#FFB020' : '#00FF9C'} />
+          <StatCard label="Sent / Lost" value={`${stats.sent} / ${stats.lost}`} sub={`${stats.loss}% loss`} color={stats.lost > 0 ? 'var(--red)' : 'var(--green)'} />
+          <StatCard label="Longest Fail Streak" value={stats.longestFailStreak} color={stats.longestFailStreak > 0 ? 'var(--amber)' : 'var(--green)'} />
           {protocol && (
             <StatCard label="TLS Protocol" value={protocol}
               title="The protocol version this connection negotiated. For certificate detail — expiry, issuer, chain and trust — use SSL Inspector." />
@@ -295,7 +295,7 @@ export default function TcpPing({ state, setState }) {
         <div style={s.section}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={s.sectionLabel}>LIVE TIMING GRAPH</span>
-            <span style={{ fontSize: 10, color: '#7283A1', fontFamily: 'JetBrains Mono, monospace' }}>
+            <span style={{ fontSize: 10, color: 'var(--text-faint)', fontFamily: 'JetBrains Mono, monospace' }}>
               last {Math.min(state.attempts.length, MAX_DISPLAY)}/{MAX_DISPLAY} shown
             </span>
           </div>
@@ -312,11 +312,11 @@ export default function TcpPing({ state, setState }) {
                 <span style={s.logSeq}>#{a.seq}</span>
                 <span style={{ color: STATUS_COLOR[a.status], minWidth: 96 }}>{STATUS_LABEL[a.status]}</span>
                 {a.status === 'success'
-                  ? <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#8892A4' }}>
+                  ? <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: 'var(--text-muted)' }}>
                       DNS {a.dnsMs}ms · Connect {a.connectMs}ms{a.tlsMs != null ? ` · TLS ${a.tlsMs}ms` : ''} · Total {a.totalMs}ms
                       {a.tlsProtocol ? ` · ${a.tlsProtocol}` : ''}
                     </span>
-                  : <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#7283A1' }}>{a.error}</span>
+                  : <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: 'var(--text-faint)' }}>{a.error}</span>
                 }
               </div>
             ))}
@@ -338,8 +338,8 @@ function StatCard({ label, value, sub, color, badge, title }) {
   return (
     <div style={s.card} title={title}>
       <div style={s.cardLabel}>{label}</div>
-      <div style={{ ...s.cardValue, color: color || '#E8EDF5' }}>{value}</div>
-      {sub   && <div style={{ fontSize: 11, color: '#8892A4', marginTop: 3 }}>{sub}</div>}
+      <div style={{ ...s.cardValue, color: color || 'var(--text-primary)' }}>{value}</div>
+      {sub   && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>{sub}</div>}
       {badge && <div style={{ fontSize: 11, color, marginTop: 3, fontWeight: 500 }}>{badge}</div>}
     </div>
   );
@@ -367,27 +367,27 @@ function RttGraph({ samples }) {
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display: 'block' }}>
         {[0, 0.5, 1].map((f, i) => (
           <line key={i} x1={PAD} y1={PAD + f * (H - PAD * 2)} x2={W - PAD} y2={PAD + f * (H - PAD * 2)}
-            stroke="#1E2D45" strokeWidth="0.5" strokeDasharray="4 4" />
+            stroke="var(--border)" strokeWidth="0.5" strokeDasharray="4 4" />
         ))}
         {pathD && firstValid && lastValid && (
           <path d={`${pathD} L ${lastValid.x} ${H - PAD} L ${firstValid.x} ${H - PAD} Z`}
-            fill="rgba(0,212,255,0.06)" />
+            fill="rgba(var(--cyan-rgb), 0.06)" />
         )}
-        {pathD && <path d={pathD} fill="none" stroke="#00D4FF" strokeWidth="1.5"
+        {pathD && <path d={pathD} fill="none" stroke="var(--cyan)" strokeWidth="1.5"
           strokeLinejoin="round" strokeLinecap="round" />}
         {points.map((p, i) => p.failed
-          ? <line key={i} x1={p.x} y1={PAD} x2={p.x} y2={H - PAD} stroke="#FF4B6A"
+          ? <line key={i} x1={p.x} y1={PAD} x2={p.x} y2={H - PAD} stroke="var(--red)"
               strokeWidth="1" strokeDasharray="2 2" opacity="0.5" />
-          : <circle key={i} cx={p.x} cy={p.y} r="2.5" fill="#00FF9C" opacity="0.9" />
+          : <circle key={i} cx={p.x} cy={p.y} r="2.5" fill="var(--green)" opacity="0.9" />
         )}
         {[maxMs, maxMs / 2, 0].map((v, i) => (
-          <text key={i} x={W - 2} y={PAD + (i / 2) * (H - PAD * 2) + 4} fontSize="9" fill="#7283A1"
+          <text key={i} x={W - 2} y={PAD + (i / 2) * (H - PAD * 2) + 4} fontSize="9" fill="var(--text-faint)"
             fontFamily="JetBrains Mono, monospace" textAnchor="end">{Math.round(v)}ms</text>
         ))}
       </svg>
       <div style={{ display: 'flex', gap: 16, marginTop: 6, paddingLeft: 4 }}>
-        <span style={{ color: '#00D4FF', fontSize: 10 }}>— Total time</span>
-        <span style={{ color: '#FF4B6A', fontSize: 10 }}>| Failed</span>
+        <span style={{ color: 'var(--cyan)', fontSize: 10 }}>— Total time</span>
+        <span style={{ color: 'var(--red)', fontSize: 10 }}>| Failed</span>
       </div>
     </div>
   );

@@ -40,6 +40,13 @@ const argOf   = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i
 const outName = argOf('--out');
 const cmpPair = args.indexOf('--compare') >= 0 ? [args[args.indexOf('--compare') + 1], args[args.indexOf('--compare') + 2]] : null;
 
+// Both themes are captured. The app follows the OS by default, so a capture
+// that did not pin the theme would change meaning when the machine's setting
+// changed — and a light-mode regression would never be seen from a dark-only
+// baseline. The theme is pinned through the app's own setTheme path rather than
+// by writing the attribute, so the real mechanism is what gets exercised.
+const THEMES = ['dark', 'light'];
+
 const MODULES = [
   'Ping', 'Multi-Ping', 'TCP Ping', 'Traceroute', 'Port Scanner', 'Subnet Sweep',
   'DNS Lookup', 'SSL Inspector', 'IP Info', 'Subnet Calc', 'Latency Guide', "Hana's Favs",
@@ -160,18 +167,31 @@ else {
       }
     `);
 
-    for (const label of MODULES) {
-      await js(wc, `
-        const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes(${JSON.stringify(label)}));
-        if (b) b.click();
-        const m = document.querySelector('main'); if (m) m.scrollTop = 0;`);
-      await sleep(650);
-      const img = await wc.capturePage();
-      const file = label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
-      fs.writeFileSync(path.join(outDir, file), img.toPNG());
-      console.log('captured', file);
+    for (const themeName of THEMES) {
+      const applied = await js(wc, `
+        if (!window.electronAPI || !window.electronAPI.setTheme) return 'no-api';
+        return window.electronAPI.setTheme(${JSON.stringify(themeName)}).then(st => st.effective);`);
+      await sleep(500);
+      const actual = await js(wc, `return document.documentElement.getAttribute('data-theme');`);
+      if (actual !== themeName) {
+        console.error(`theme did not apply: asked for ${themeName}, got ${actual} (${applied})`);
+        app.exit(1);
+        return;
+      }
+
+      for (const label of MODULES) {
+        await js(wc, `
+          const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes(${JSON.stringify(label)}));
+          if (b) b.click();
+          const m = document.querySelector('main'); if (m) m.scrollTop = 0;`);
+        await sleep(650);
+        const img = await wc.capturePage();
+        const file = themeName + '-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+        fs.writeFileSync(path.join(outDir, file), img.toPNG());
+        console.log('captured', file);
+      }
     }
-    console.log(`\n${MODULES.length} snapshots -> ${outDir}`);
+    console.log(`\n${MODULES.length * THEMES.length} snapshots -> ${outDir}`);
     app.exit(0);
   });
 }
