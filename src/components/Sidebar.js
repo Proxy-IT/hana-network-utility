@@ -128,41 +128,41 @@ export default function Sidebar({ active, onSelect, sysInfo }) {
 }
 
 const s = {
-  sidebar: { width: 210, minWidth: 210, background: '#0D1525', borderRight: '1px solid #1E2D45', display: 'flex', flexDirection: 'column', userSelect: 'none', WebkitAppRegion: 'drag' },
+  sidebar: { width: 210, minWidth: 210, background: 'var(--bg-input)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', userSelect: 'none', WebkitAppRegion: 'drag' },
   brand: { display: 'flex', alignItems: 'center', gap: 12, padding: '18px 16px 16px', WebkitAppRegion: 'drag' },
 
   logoWrap: { width: 38, height: 38, flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  logoImg: { width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid rgba(0,212,255,0.3)', position: 'relative', zIndex: 1 },
+  logoImg: { width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid rgba(var(--cyan-rgb), 0.3)', position: 'relative', zIndex: 1 },
   logoFallback: { position: 'relative', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  pulseRing: { position: 'absolute', width: 24, height: 24, borderRadius: '50%', border: '1.5px solid #00D4FF', animation: 'pulse-ring 2s ease-out infinite' },
-  pulseDot: { width: 9, height: 9, borderRadius: '50%', background: '#00D4FF', boxShadow: '0 0 8px rgba(0,212,255,0.6)', animation: 'pulse-dot 2s ease-in-out infinite', zIndex: 1 },
+  pulseRing: { position: 'absolute', width: 24, height: 24, borderRadius: '50%', border: '1.5px solid var(--cyan)', animation: 'pulse-ring 2s ease-out infinite' },
+  pulseDot: { width: 9, height: 9, borderRadius: '50%', background: 'var(--cyan)', boxShadow: '0 0 8px rgba(var(--cyan-rgb), 0.6)', animation: 'pulse-dot 2s ease-in-out infinite', zIndex: 1 },
 
   brandText: { display: 'flex', flexDirection: 'column', gap: 2 },
-  brandName: { fontSize: 16, fontWeight: 600, color: '#E8EDF5', letterSpacing: '-0.02em', lineHeight: 1 },
-  brandSub: { fontSize: 9, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em', lineHeight: 1 },
+  brandName: { fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1 },
+  brandSub: { fontSize: 9, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em', lineHeight: 1 },
 
-  divider: { height: 1, background: '#1E2D45', margin: '0 14px' },
+  divider: { height: 1, background: 'var(--border)', margin: '0 14px' },
   // minHeight/overflowY guard against the group headers pushing the lower
   // items — and the About button below the nav — out of reach on a short window.
   nav: { flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '10px 8px', gap: 2, WebkitAppRegion: 'no-drag' },
   // Matches the app's canonical small-uppercase label (brandSub, sysLabel, and
   // every module's field/section labels).
-  navGroupLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 500, padding: '10px 10px 4px' },
+  navGroupLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 500, padding: '10px 10px 4px' },
 
-  navItem: { display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', borderRadius: 6, border: 'none', background: 'transparent', color: '#8892A4', cursor: 'pointer', fontSize: 13, fontFamily: 'Inter, sans-serif', textAlign: 'left', position: 'relative', WebkitAppRegion: 'no-drag', transition: 'all 0.15s ease' },
-  navItemActive: { background: 'rgba(0,212,255,0.08)', color: '#00D4FF', fontWeight: 500 },
+  navItem: { display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', borderRadius: 6, border: 'none', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, fontFamily: 'Inter, sans-serif', textAlign: 'left', position: 'relative', WebkitAppRegion: 'no-drag', transition: 'all 0.15s ease' },
+  navItemActive: { background: 'rgba(var(--cyan-rgb), 0.08)', color: 'var(--cyan)', fontWeight: 500 },
   navIcon: { fontSize: 15, width: 18, textAlign: 'center', flexShrink: 0 },
   navLabel: { flex: 1 },
-  navIndicator: { width: 3, height: 16, background: '#00D4FF', borderRadius: 2, position: 'absolute', right: 6, boxShadow: '0 0 8px rgba(0,212,255,0.5)' },
+  navIndicator: { width: 3, height: 16, background: 'var(--cyan)', borderRadius: 2, position: 'absolute', right: 6, boxShadow: '0 0 8px rgba(var(--cyan-rgb), 0.5)' },
 
   aboutBtn: { margin: '6px 8px 4px' },
 
   bottom: { paddingBottom: 16 },
   sysBlock: { padding: '8px 0 4px' },
   sysRow: { display: 'flex', justifyContent: 'space-between', padding: '3px 18px', fontSize: 11 },
-  sysLabel: { color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 500 },
-  sysVal: { color: '#8892A4', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis' },
+  sysLabel: { color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 500 },
+  sysVal: { color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis' },
   versionRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 18px 0' },
-  versionName: { fontSize: 10, color: '#3D4D65', fontStyle: 'italic', letterSpacing: '0.03em' },
-  versionNum: { fontSize: 10, color: '#3D4D65', fontFamily: 'JetBrains Mono, monospace' },
+  versionName: { fontSize: 10, color: 'var(--text-faint)', fontStyle: 'italic', letterSpacing: '0.03em' },
+  versionNum: { fontSize: 10, color: 'var(--text-faint)', fontFamily: 'JetBrains Mono, monospace' },
 };

@@ -50,7 +50,7 @@ export default function SubnetCalc() {
           />
           {inputErr && <span style={s.errText}>{inputErr}</span>}
         </div>
-        <div style={{ alignSelf: 'flex-end', paddingBottom: 9, color: '#3D4D65', fontSize: 20, fontFamily: 'JetBrains Mono, monospace' }}>/</div>
+        <div style={{ alignSelf: 'flex-end', paddingBottom: 9, color: '#7283A1', fontSize: 20, fontFamily: 'JetBrains Mono, monospace' }}>/</div>
         <div style={s.fieldGroup}>
           <label style={s.label}>PREFIX (CIDR)</label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -150,14 +150,14 @@ function BinaryRow({ label, binary, cidr, isMask }) {
               const isNet = pos < cidr;
               return (
                 <span key={bi} style={{
-                  color: isNet ? (isMask ? '#00FF9C' : '#00D4FF') : '#3D4D65',
+                  color: isNet ? (isMask ? '#00FF9C' : '#00D4FF') : '#7283A1',
                   fontWeight: isNet ? 500 : 400,
                 }}>
                   {bit}
                 </span>
               );
             })}
-            {oi < 3 && <span style={{ color: '#3D4D65', margin: '0 4px' }}>.</span>}
+            {oi < 3 && <span style={{ color: '#7283A1', margin: '0 4px' }}>.</span>}
           </span>
         ))}
       </div>
@@ -168,59 +168,59 @@ function BinaryRow({ label, binary, cidr, isMask }) {
 const s = {
   wrap: { display: 'flex', flexDirection: 'column', gap: 20, animation: 'fadeIn 0.2s ease' },
   header: { marginBottom: 4 },
-  title: { fontSize: 22, fontWeight: 600, color: '#E8EDF5', marginBottom: 4 },
-  sub: { color: '#8892A4', fontSize: 13 },
+  title: { fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 },
+  sub: { color: 'var(--text-muted)', fontSize: 13 },
   controls: {
     display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap',
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 8, padding: '16px 20px',
   },
   fieldGroup: { display: 'flex', flexDirection: 'column', gap: 6 },
-  label: { fontSize: 10, fontWeight: 500, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  label: { fontSize: 10, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
   input: {
-    background: '#0D1525', border: '1px solid #1E2D45', borderRadius: 6,
-    color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace',
+    background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 6,
+    color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace',
     fontSize: 13, padding: '8px 12px', outline: 'none', width: 200,
   },
-  inputErr: { borderColor: 'rgba(255,75,106,0.5)' },
-  errText: { fontSize: 11, color: '#FF4B6A' },
-  slider: { width: 160, accentColor: '#00D4FF' },
+  inputErr: { borderColor: 'rgba(var(--red-rgb), 0.5)' },
+  errText: { fontSize: 11, color: 'var(--red)' },
+  slider: { width: 160, accentColor: 'var(--cyan)' },
   cidrBadge: {
     fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 600,
-    color: '#00D4FF', minWidth: 36,
+    color: 'var(--cyan)', minWidth: 36,
   },
   grid: {
-    background: '#111827', border: '1px solid #1E2D45', borderRadius: 8,
+    background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8,
     overflow: 'hidden',
   },
   resultRow: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-    padding: '10px 20px', borderBottom: '1px solid #1A2235',
+    padding: '10px 20px', borderBottom: '1px solid var(--bg-card)',
   },
-  resultRowHL: { background: 'rgba(0,212,255,0.04)' },
-  resultLabel: { fontSize: 12, color: '#8892A4' },
+  resultRowHL: { background: 'rgba(var(--cyan-rgb), 0.04)' },
+  resultLabel: { fontSize: 12, color: 'var(--text-muted)' },
   resultValue: { fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: 500 },
   section: { display: 'flex', flexDirection: 'column', gap: 10 },
-  sectionLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  sectionLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
   binaryWrap: {
-    background: '#080D18', border: '1px solid #1E2D45', borderRadius: 8,
+    background: 'var(--bg-deep)', border: '1px solid var(--border)', borderRadius: 8,
     padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10,
   },
   binaryRow: { display: 'flex', alignItems: 'center', gap: 16 },
-  binaryLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.08em', width: 36 },
+  binaryLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.08em', width: 36 },
   binaryOctets: { display: 'flex', fontFamily: 'JetBrains Mono, monospace', fontSize: 12, letterSpacing: '0.05em' },
   binaryOctet: { display: 'inline-flex' },
   rangeBar: {
-    display: 'flex', background: '#080D18', border: '1px solid #1E2D45',
+    display: 'flex', background: 'var(--bg-deep)', border: '1px solid var(--border)',
     borderRadius: 8, overflow: 'hidden',
   },
-  rangeNetwork: { padding: '12px 16px', borderRight: '1px solid #1E2D45', minWidth: 160 },
-  rangeHosts: { flex: 1, padding: '12px 16px', borderRight: '1px solid #1E2D45' },
+  rangeNetwork: { padding: '12px 16px', borderRight: '1px solid var(--border)', minWidth: 160 },
+  rangeHosts: { flex: 1, padding: '12px 16px', borderRight: '1px solid var(--border)' },
   rangeBcast: { padding: '12px 16px', minWidth: 160 },
-  rangeLabel: { display: 'block', fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 },
-  rangeVal: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: '#8892A4' },
+  rangeLabel: { display: 'block', fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 },
+  rangeVal: { fontFamily: 'JetBrains Mono, monospace', fontSize: 12, color: 'var(--text-muted)' },
   placeholder: {
-    textAlign: 'center', color: '#3D4D65', padding: '60px 0',
+    textAlign: 'center', color: 'var(--text-faint)', padding: '60px 0',
     fontFamily: 'JetBrains Mono, monospace', fontSize: 12,
   },
 };

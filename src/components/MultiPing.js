@@ -492,12 +492,12 @@ function StatusPill({ count, label, color }) {
 // ── Styles ────────────────────────────────────────────────────────────────────
 const s = {
   wrap: { display: 'flex', flexDirection: 'column', gap: 18, animation: 'fadeIn 0.2s ease' },
-  title: { fontSize: 22, fontWeight: 600, color: '#E8EDF5', marginBottom: 4 },
-  sub: { color: '#8892A4', fontSize: 13, marginBottom: 4 },
+  title: { fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 },
+  sub: { color: 'var(--text-muted)', fontSize: 13, marginBottom: 4 },
 
   globalBar: {
     display: 'flex', alignItems: 'center', gap: 10,
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 8, padding: '10px 16px',
   },
   pill: {
@@ -506,54 +506,54 @@ const s = {
   },
   pillCount: { fontSize: 16, fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', lineHeight: 1 },
   pillLabel: { fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' },
-  globalPulse: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: '#8892A4', fontFamily: 'JetBrains Mono, monospace' },
-  globalDot: { width: 7, height: 7, borderRadius: '50%', background: '#00D4FF', display: 'inline-block', animation: 'pulse-dot 1.5s ease-in-out infinite' },
+  globalPulse: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' },
+  globalDot: { width: 7, height: 7, borderRadius: '50%', background: 'var(--cyan)', display: 'inline-block', animation: 'pulse-dot 1.5s ease-in-out infinite' },
 
   slotsWrap: {
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 8, padding: '16px 20px',
     display: 'flex', flexDirection: 'column', gap: 10,
   },
   slotRow: { display: 'flex', alignItems: 'center', gap: 10 },
   slotNum: {
     width: 22, height: 22, borderRadius: '50%',
-    background: 'rgba(0,212,255,0.08)', border: '1px solid rgba(0,212,255,0.2)',
-    color: '#00D4FF', fontSize: 11, fontWeight: 600,
+    background: 'rgba(var(--cyan-rgb), 0.08)', border: '1px solid rgba(var(--cyan-rgb), 0.2)',
+    color: 'var(--cyan)', fontSize: 11, fontWeight: 600,
     display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   slotInput: {
-    flex: 1, background: '#0D1525', border: '1px solid #1E2D45',
-    borderRadius: 6, color: '#E8EDF5',
+    flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)',
+    borderRadius: 6, color: 'var(--text-primary)',
     fontFamily: 'JetBrains Mono, monospace', fontSize: 13,
     padding: '8px 12px', outline: 'none',
   },
   slotInputDisabled: { opacity: 0.6, cursor: 'not-allowed' },
   removeBtn: {
     background: 'transparent', border: 'none',
-    color: '#3D4D65', cursor: 'pointer', fontSize: 13,
+    color: 'var(--text-faint)', cursor: 'pointer', fontSize: 13,
     padding: '4px 8px', borderRadius: 4,
     fontFamily: 'Inter, sans-serif',
   },
   slotActions: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 },
   addBtn: {
-    background: 'transparent', border: '1px dashed #1E2D45',
-    color: '#3D4D65', borderRadius: 6, padding: '6px 14px',
+    background: 'transparent', border: '1px dashed var(--border)',
+    color: 'var(--text-faint)', borderRadius: 6, padding: '6px 14px',
     fontSize: 12, cursor: 'pointer', fontFamily: 'Inter, sans-serif',
   },
   startBtn: {
-    background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.3)',
-    color: '#00D4FF', borderRadius: 6, padding: '8px 24px',
+    background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.3)',
+    color: 'var(--cyan)', borderRadius: 6, padding: '8px 24px',
     fontSize: 13, fontWeight: 500, cursor: 'pointer',
     fontFamily: 'Inter, sans-serif',
   },
   stopBtn: {
-    background: 'rgba(255,75,106,0.1)', border: '1px solid rgba(255,75,106,0.3)',
-    color: '#FF4B6A',
+    background: 'rgba(var(--red-rgb), 0.1)', border: '1px solid rgba(var(--red-rgb), 0.3)',
+    color: 'var(--red)',
   },
   // Matches the Clear button in PingTool/TcpPing/SubnetSweep.
   clearBtn: {
-    background: 'rgba(255,75,106,0.08)', border: '1px solid rgba(255,75,106,0.25)',
-    color: '#FF4B6A', borderRadius: 6, padding: '6px 14px',
+    background: 'rgba(var(--red-rgb), 0.08)', border: '1px solid rgba(var(--red-rgb), 0.25)',
+    color: 'var(--red)', borderRadius: 6, padding: '6px 14px',
     fontSize: 11, fontWeight: 500, cursor: 'pointer',
     fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap',
   },
@@ -564,7 +564,7 @@ const s = {
     gap: 14,
   },
   card: {
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 10, padding: '16px 18px',
     display: 'flex', flexDirection: 'column', gap: 12,
     animation: 'fadeIn 0.2s ease',
@@ -572,36 +572,36 @@ const s = {
   cardWaiting: { opacity: 0.6 },
   cardWaitLabel: {
     display: 'flex', alignItems: 'center', gap: 8,
-    color: '#3D4D65', fontFamily: 'JetBrains Mono, monospace', fontSize: 12,
+    color: 'var(--text-faint)', fontFamily: 'JetBrains Mono, monospace', fontSize: 12,
   },
   waitSpinner: {
     width: 10, height: 10, borderRadius: '50%',
-    border: '2px solid rgba(0,212,255,0.2)', borderTopColor: '#00D4FF',
+    border: '2px solid rgba(var(--cyan-rgb), 0.2)', borderTopColor: 'var(--cyan)',
     display: 'inline-block', animation: 'spin 0.8s linear infinite',
   },
   cardHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   statusDot: { width: 9, height: 9, borderRadius: '50%', flexShrink: 0 },
-  cardHost: { fontSize: 14, fontWeight: 600, color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 },
+  cardHost: { fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 },
   statusLabel: { fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', flexShrink: 0 },
   cardMain: { minHeight: 44, display: 'flex', alignItems: 'center' },
 
   sparkWrap: {
-    background: '#080D18', borderRadius: 6,
+    background: 'var(--bg-deep)', borderRadius: 6,
     padding: '8px 10px 4px',
-    border: '1px solid rgba(30,45,69,0.8)',
+    border: '1px solid rgba(var(--border-rgb), 0.8)',
   },
   sparkLegend: { display: 'flex', gap: 10, marginTop: 4, paddingLeft: 2 },
 
   cardFooter: {
     display: 'flex', gap: 0,
-    borderTop: '1px solid #1A2235', paddingTop: 10,
+    borderTop: '1px solid var(--bg-card)', paddingTop: 10,
   },
   cardStat: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' },
-  cardStatLabel: { fontSize: 9, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.08em' },
-  cardStatVal: { fontSize: 12, fontFamily: 'JetBrains Mono, monospace', color: '#8892A4', fontWeight: 500 },
+  cardStatLabel: { fontSize: 9, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.08em' },
+  cardStatVal: { fontSize: 12, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-muted)', fontWeight: 500 },
 
   placeholder: {
-    textAlign: 'center', color: '#3D4D65',
+    textAlign: 'center', color: 'var(--text-faint)',
     padding: '60px 0', fontFamily: 'JetBrains Mono, monospace', fontSize: 12,
   },
 };

@@ -285,7 +285,7 @@ export default function SubnetSweep({ state, setState }) {
             value={start} onChange={e => setStart(e.target.value)} disabled={running} />
           <span style={s.hint}>1 – 254</span>
         </div>
-        <div style={{ alignSelf:'center', color:'#3D4D65', fontSize:18, paddingTop:6 }}>→</div>
+        <div style={{ alignSelf:'center', color:'#7283A1', fontSize:18, paddingTop:6 }}>→</div>
         <div style={s.fg}>
           <label style={s.label}>TO (4th octet)</label>
           <input style={{ ...s.input, width:72 }} type="number" min="1" max="254"
@@ -312,7 +312,7 @@ export default function SubnetSweep({ state, setState }) {
               return parsed ? (
                 <div style={{ alignSelf:'center', display:'flex', flexDirection:'column', gap:4, paddingTop:6 }}>
                   <div style={s.countBadge}>{parsed.totalHosts.toLocaleString()} hosts</div>
-                  <span style={{ fontSize:10, color:'#3D4D65', fontFamily:'JetBrains Mono, monospace', textAlign:'center' }}>
+                  <span style={{ fontSize:10, color:'#7283A1', fontFamily:'JetBrains Mono, monospace', textAlign:'center' }}>
                     {parsed.firstHost} → {parsed.lastHost}
                   </span>
                 </div>
@@ -334,7 +334,7 @@ export default function SubnetSweep({ state, setState }) {
       {mode === 'range' && baseIp && start && end && !running && !done && (
         <div style={s.preview}>
           Will scan <code style={s.previewCode}>{baseIp}.{start}</code>
-          <span style={{ color:'#3D4D65', margin:'0 8px' }}>→</span>
+          <span style={{ color:'#7283A1', margin:'0 8px' }}>→</span>
           <code style={s.previewCode}>{baseIp}.{end}</code>
         </div>
       )}
@@ -374,7 +374,7 @@ export default function SubnetSweep({ state, setState }) {
         <div style={s.statsRow}>
           <StatCard label="Scanned"     value={results.length} color="#8892A4" />
           <StatCard label="Live"        value={alive.length}   color="#00FF9C" />
-          <StatCard label="No Response" value={dead.length}    color="#3D4D65" />
+          <StatCard label="No Response" value={dead.length}    color="#7283A1" />
         </div>
       )}
 
@@ -397,7 +397,7 @@ export default function SubnetSweep({ state, setState }) {
               <div style={s.legend}>
                 <span style={s.legendDot('#00FF9C')} />
                 <span style={s.legendText}>Live</span>
-                <span style={s.legendDot('#3D4D65')} />
+                <span style={s.legendDot('#7283A1')} />
                 <span style={s.legendText}>No response</span>
               </div>
             </div>
@@ -406,7 +406,7 @@ export default function SubnetSweep({ state, setState }) {
             {visible.map(r => (
               <div key={r.ip} style={{ ...s.resultRow, ...(r.alive ? s.resultRowAlive : s.resultRowDead) }}>
                 <span style={{ ...s.resultDot, background: r.alive ? '#00FF9C' : '#2A3A50', boxShadow: r.alive ? '0 0 5px rgba(0,255,156,0.4)' : 'none' }} />
-                <span style={{ ...s.resultIp, color: r.alive ? '#00FF9C' : '#3D4D65' }}>
+                <span style={{ ...s.resultIp, color: r.alive ? '#00FF9C' : '#7283A1' }}>
                   {r.ip}
                 </span>
                 <span style={{ ...s.resultStatus, color: r.alive ? '#00FF9C' : '#2A3A50' }}>
@@ -455,64 +455,64 @@ function StatCard({ label, value, color }) {
 
 const s = {
   wrap: { display:'flex', flexDirection:'column', gap:18, animation:'fadeIn 0.2s ease' },
-  title: { fontSize:22, fontWeight:600, color:'#E8EDF5', marginBottom:4 },
-  sub: { color:'#8892A4', fontSize:13, marginBottom:4 },
-  controls: { display:'flex', alignItems:'flex-start', gap:12, flexWrap:'wrap', background:'#111827', border:'1px solid #1E2D45', borderRadius:8, padding:'16px 20px' },
+  title: { fontSize:22, fontWeight:600, color:'var(--text-primary)', marginBottom:4 },
+  sub: { color:'var(--text-muted)', fontSize:13, marginBottom:4 },
+  controls: { display:'flex', alignItems:'flex-start', gap:12, flexWrap:'wrap', background:'var(--bg-panel)', border:'1px solid var(--border)', borderRadius:8, padding:'16px 20px' },
   fg: { display:'flex', flexDirection:'column', gap:4 },
-  label: { fontSize:10, fontWeight:500, color:'#3D4D65', textTransform:'uppercase', letterSpacing:'0.1em' },
-  hint: { fontSize:10, color:'#3D4D65', fontFamily:'JetBrains Mono, monospace' },
+  label: { fontSize:10, fontWeight:500, color:'var(--text-faint)', textTransform:'uppercase', letterSpacing:'0.1em' },
+  hint: { fontSize:10, color:'var(--text-faint)', fontFamily:'JetBrains Mono, monospace' },
   inputAnnotated: { display:'flex', alignItems:'center' },
-  dot: { fontSize:18, color:'#00D4FF', marginLeft:2, fontFamily:'JetBrains Mono, monospace', fontWeight:600 },
-  input: { background:'#0D1525', border:'1px solid #1E2D45', borderRadius:6, color:'#E8EDF5', fontFamily:'JetBrains Mono, monospace', fontSize:13, padding:'8px 12px', outline:'none' },
-  btn: { background:'rgba(0,212,255,0.1)', border:'1px solid rgba(0,212,255,0.3)', color:'#00D4FF', borderRadius:6, padding:'8px 20px', fontSize:13, fontWeight:500, cursor:'pointer', fontFamily:'Inter, sans-serif', whiteSpace:'nowrap' },
+  dot: { fontSize:18, color:'var(--cyan)', marginLeft:2, fontFamily:'JetBrains Mono, monospace', fontWeight:600 },
+  input: { background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:6, color:'var(--text-primary)', fontFamily:'JetBrains Mono, monospace', fontSize:13, padding:'8px 12px', outline:'none' },
+  btn: { background:'rgba(var(--cyan-rgb), 0.1)', border:'1px solid rgba(var(--cyan-rgb), 0.3)', color:'var(--cyan)', borderRadius:6, padding:'8px 20px', fontSize:13, fontWeight:500, cursor:'pointer', fontFamily:'Inter, sans-serif', whiteSpace:'nowrap' },
   btnOff: { opacity:0.5, cursor:'not-allowed' },
-  btnStop: { background:'rgba(255,75,106,0.1)', border:'1px solid rgba(255,75,106,0.3)', color:'#FF4B6A' },
-  countBadge: { background:'rgba(0,212,255,0.08)', border:'1px solid rgba(0,212,255,0.2)', borderRadius:20, padding:'4px 12px', fontSize:11, color:'#00D4FF', fontFamily:'JetBrains Mono, monospace', whiteSpace:'nowrap' },
-  preview: { fontSize:12, color:'#8892A4', fontFamily:'JetBrains Mono, monospace', padding:'8px 14px', background:'#080D18', border:'1px solid #1E2D45', borderRadius:6 },
-  previewCode: { color:'#00D4FF', fontFamily:'JetBrains Mono, monospace', background:'none', border:'none', padding:0 },
+  btnStop: { background:'rgba(var(--red-rgb), 0.1)', border:'1px solid rgba(var(--red-rgb), 0.3)', color:'var(--red)' },
+  countBadge: { background:'rgba(var(--cyan-rgb), 0.08)', border:'1px solid rgba(var(--cyan-rgb), 0.2)', borderRadius:20, padding:'4px 12px', fontSize:11, color:'var(--cyan)', fontFamily:'JetBrains Mono, monospace', whiteSpace:'nowrap' },
+  preview: { fontSize:12, color:'var(--text-muted)', fontFamily:'JetBrains Mono, monospace', padding:'8px 14px', background:'var(--bg-deep)', border:'1px solid var(--border)', borderRadius:6 },
+  previewCode: { color:'var(--cyan)', fontFamily:'JetBrains Mono, monospace', background:'none', border:'none', padding:0 },
   progressWrap: { display:'flex', alignItems:'center', gap:12 },
-  progressTrack: { flex:1, height:4, background:'#1A2235', borderRadius:2, overflow:'hidden' },
-  progressFill: { height:'100%', background:'#00D4FF', borderRadius:2, transition:'width 0.2s ease', boxShadow:'0 0 8px rgba(0,212,255,0.4)' },
-  progressLabel: { fontSize:11, fontFamily:'JetBrains Mono, monospace', color:'#8892A4', width:36 },
+  progressTrack: { flex:1, height:4, background:'var(--bg-card)', borderRadius:2, overflow:'hidden' },
+  progressFill: { height:'100%', background:'var(--cyan)', borderRadius:2, transition:'width 0.2s ease', boxShadow:'0 0 8px rgba(var(--cyan-rgb), 0.4)' },
+  progressLabel: { fontSize:11, fontFamily:'JetBrains Mono, monospace', color:'var(--text-muted)', width:36 },
   statsRow: { display:'flex', gap:12 },
-  card: { flex:1, background:'#111827', border:'1px solid #1E2D45', borderRadius:8, padding:'14px 18px' },
-  cardLabel: { fontSize:10, color:'#3D4D65', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:6 },
+  card: { flex:1, background:'var(--bg-panel)', border:'1px solid var(--border)', borderRadius:8, padding:'14px 18px' },
+  cardLabel: { fontSize:10, color:'var(--text-faint)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:6 },
   section: { display:'flex', flexDirection:'column', gap:10 },
   sectionHeader: { display:'flex', alignItems:'center', justifyContent:'space-between' },
-  sectionLabel: { fontSize:10, color:'#3D4D65', textTransform:'uppercase', letterSpacing:'0.1em' },
+  sectionLabel: { fontSize:10, color:'var(--text-faint)', textTransform:'uppercase', letterSpacing:'0.1em' },
   legend: { display:'flex', alignItems:'center', gap:8 },
   legendDot: (color) => ({ width:7, height:7, borderRadius:'50%', background:color, display:'inline-block', flexShrink:0 }),
-  legendText: { fontSize:10, color:'#3D4D65', fontFamily:'JetBrains Mono, monospace' },
+  legendText: { fontSize:10, color:'var(--text-faint)', fontFamily:'JetBrains Mono, monospace' },
   // Two-column grid
   resultGrid: {
     display:'grid', gridTemplateColumns:'1fr 1fr',
-    gap:1, background:'#1E2D45',
-    border:'1px solid #1E2D45', borderRadius:8, overflow:'hidden',
+    gap:1, background:'var(--border)',
+    border:'1px solid var(--border)', borderRadius:8, overflow:'hidden',
   },
   resultRow: {
     display:'flex', alignItems:'center', gap:10,
-    padding:'8px 14px', background:'#080D18',
+    padding:'8px 14px', background:'var(--bg-deep)',
     fontFamily:'JetBrains Mono, monospace', fontSize:12,
     animation:'fadeIn 0.15s ease',
   },
-  resultRowAlive: { background:'rgba(0,255,156,0.03)' },
-  resultRowDead:  { background:'#080D18' },
+  resultRowAlive: { background:'rgba(var(--green-rgb), 0.03)' },
+  resultRowDead:  { background:'var(--bg-deep)' },
   resultDot: { width:7, height:7, borderRadius:'50%', flexShrink:0, transition:'background 0.2s' },
   resultIp: { flex:1, fontWeight:500, fontSize:12 },
   resultStatus: { fontSize:10, textTransform:'uppercase', letterSpacing:'0.06em', flexShrink:0 },
-  placeholder: { textAlign:'center', color:'#3D4D65', padding:'60px 0', fontFamily:'JetBrains Mono, monospace', fontSize:12 },
-  errorBanner: { display:'flex', alignItems:'center', gap:10, padding:'12px 16px', background:'rgba(255,75,106,0.08)', border:'1px solid rgba(255,75,106,0.3)', borderRadius:8, animation:'fadeIn 0.2s ease' },
-  errorBannerIcon: { fontSize:16, color:'#FF4B6A', flexShrink:0 },
-  errorBannerMsg: { flex:1, fontSize:12, color:'#FF4B6A', fontFamily:'JetBrains Mono, monospace' },
-  errorBannerClose: { background:'transparent', border:'none', color:'#FF4B6A', cursor:'pointer', fontSize:14, padding:'0 4px', fontFamily:'Inter, sans-serif' },
-  paginationBar: { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 12px', background:'#0D1525', border:'1px solid #1E2D45', borderRadius:6 },
-  paginationText: { fontSize:11, color:'#8892A4', fontFamily:'JetBrains Mono, monospace' },
-  expandBtn: { background:'rgba(0,212,255,0.08)', border:'1px solid rgba(0,212,255,0.2)', color:'#00D4FF', borderRadius:5, padding:'4px 12px', fontSize:11, fontWeight:500, cursor:'pointer', fontFamily:'Inter, sans-serif', whiteSpace:'nowrap' },
+  placeholder: { textAlign:'center', color:'var(--text-faint)', padding:'60px 0', fontFamily:'JetBrains Mono, monospace', fontSize:12 },
+  errorBanner: { display:'flex', alignItems:'center', gap:10, padding:'12px 16px', background:'rgba(var(--red-rgb), 0.08)', border:'1px solid rgba(var(--red-rgb), 0.3)', borderRadius:8, animation:'fadeIn 0.2s ease' },
+  errorBannerIcon: { fontSize:16, color:'var(--red)', flexShrink:0 },
+  errorBannerMsg: { flex:1, fontSize:12, color:'var(--red)', fontFamily:'JetBrains Mono, monospace' },
+  errorBannerClose: { background:'transparent', border:'none', color:'var(--red)', cursor:'pointer', fontSize:14, padding:'0 4px', fontFamily:'Inter, sans-serif' },
+  paginationBar: { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 12px', background:'var(--bg-input)', border:'1px solid var(--border)', borderRadius:6 },
+  paginationText: { fontSize:11, color:'var(--text-muted)', fontFamily:'JetBrains Mono, monospace' },
+  expandBtn: { background:'rgba(var(--cyan-rgb), 0.08)', border:'1px solid rgba(var(--cyan-rgb), 0.2)', color:'var(--cyan)', borderRadius:5, padding:'4px 12px', fontSize:11, fontWeight:500, cursor:'pointer', fontFamily:'Inter, sans-serif', whiteSpace:'nowrap' },
   expandBtnBottom: { width:'100%', marginTop:4, padding:'8px', textAlign:'center' },
-  clearBtn: { background:'rgba(255,75,106,0.08)', border:'1px solid rgba(255,75,106,0.25)', color:'#FF4B6A', borderRadius:6, padding:'6px 14px', fontSize:11, fontWeight:500, cursor:'pointer', fontFamily:'Inter, sans-serif', whiteSpace:'nowrap' },
+  clearBtn: { background:'rgba(var(--red-rgb), 0.08)', border:'1px solid rgba(var(--red-rgb), 0.25)', color:'var(--red)', borderRadius:6, padding:'6px 14px', fontSize:11, fontWeight:500, cursor:'pointer', fontFamily:'Inter, sans-serif', whiteSpace:'nowrap' },
   modeRow: { display:'flex', alignItems:'center', gap:14 },
-  modeToggle: { display:'flex', borderRadius:6, overflow:'hidden', border:'1px solid #1E2D45', flexShrink:0 },
-  modeBtn: { background:'#0D1525', border:'none', color:'#8892A4', padding:'8px 16px', fontSize:12, cursor:'pointer', fontFamily:'Inter, sans-serif', fontWeight:500 },
-  modeBtnActive: { background:'rgba(0,212,255,0.12)', color:'#00D4FF' },
-  modeHint: { fontSize:11, color:'#3D4D65', fontStyle:'italic' },
+  modeToggle: { display:'flex', borderRadius:6, overflow:'hidden', border:'1px solid var(--border)', flexShrink:0 },
+  modeBtn: { background:'var(--bg-input)', border:'none', color:'var(--text-muted)', padding:'8px 16px', fontSize:12, cursor:'pointer', fontFamily:'Inter, sans-serif', fontWeight:500 },
+  modeBtnActive: { background:'rgba(var(--cyan-rgb), 0.12)', color:'var(--cyan)' },
+  modeHint: { fontSize:11, color:'var(--text-faint)', fontStyle:'italic' },
 };

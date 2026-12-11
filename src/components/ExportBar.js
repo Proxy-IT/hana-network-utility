@@ -42,24 +42,24 @@ export default function ExportBar({ onExportTxt, onExportCsv, disabled }) {
 const s = {
   wrap: {
     display: 'flex', alignItems: 'center', gap: 8,
-    padding: '8px 14px', background: '#080D18',
-    border: '1px solid #1E2D45', borderRadius: 8,
+    padding: '8px 14px', background: 'var(--bg-deep)',
+    border: '1px solid var(--border)', borderRadius: 8,
   },
   label: {
-    fontSize: 10, color: '#3D4D65', textTransform: 'uppercase',
+    fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase',
     letterSpacing: '0.1em', fontWeight: 500, marginRight: 4,
   },
   btn: {
-    background: 'rgba(0,212,255,0.08)', border: '1px solid rgba(0,212,255,0.25)',
-    color: '#00D4FF', borderRadius: 5, padding: '5px 14px',
+    background: 'rgba(var(--cyan-rgb), 0.08)', border: '1px solid rgba(var(--cyan-rgb), 0.25)',
+    color: 'var(--cyan)', borderRadius: 5, padding: '5px 14px',
     fontSize: 11, fontWeight: 500, cursor: 'pointer',
     fontFamily: 'JetBrains Mono, monospace', whiteSpace: 'nowrap',
     transition: 'all 0.15s',
   },
   btnCsv: {
-    background: 'rgba(0,255,156,0.08)', border: '1px solid rgba(0,255,156,0.25)',
-    color: '#00FF9C',
+    background: 'rgba(var(--green-rgb), 0.08)', border: '1px solid rgba(var(--green-rgb), 0.25)',
+    color: 'var(--green)',
   },
   btnOff: { opacity: 0.3, cursor: 'not-allowed' },
-  btnFlash: { background: 'rgba(0,255,156,0.15)', color: '#00FF9C', borderColor: 'rgba(0,255,156,0.4)' },
+  btnFlash: { background: 'rgba(var(--green-rgb), 0.15)', color: 'var(--green)', borderColor: 'rgba(var(--green-rgb), 0.4)' },
 };

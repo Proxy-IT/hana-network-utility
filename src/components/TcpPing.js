@@ -13,7 +13,7 @@ const MAX_ATTEMPTS = 86400; // 24 hours of headroom at 1 attempt/sec before capp
 const STATUS_COLOR = {
   success: '#00FF9C',
   timeout: '#FFB020', 'tls-timeout': '#FFB020', 'dns-timeout': '#FFB020',
-  refused: '#3D4D65',
+  refused: '#7283A1',
   unreachable: '#FF4B6A', reset: '#FF4B6A', 'dns-error': '#FF4B6A', 'tls-error': '#FF4B6A', error: '#FF4B6A',
 };
 const STATUS_LABEL = {
@@ -295,7 +295,7 @@ export default function TcpPing({ state, setState }) {
         <div style={s.section}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={s.sectionLabel}>LIVE TIMING GRAPH</span>
-            <span style={{ fontSize: 10, color: '#3D4D65', fontFamily: 'JetBrains Mono, monospace' }}>
+            <span style={{ fontSize: 10, color: '#7283A1', fontFamily: 'JetBrains Mono, monospace' }}>
               last {Math.min(state.attempts.length, MAX_DISPLAY)}/{MAX_DISPLAY} shown
             </span>
           </div>
@@ -316,7 +316,7 @@ export default function TcpPing({ state, setState }) {
                       DNS {a.dnsMs}ms · Connect {a.connectMs}ms{a.tlsMs != null ? ` · TLS ${a.tlsMs}ms` : ''} · Total {a.totalMs}ms
                       {a.tlsProtocol ? ` · ${a.tlsProtocol}` : ''}
                     </span>
-                  : <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#3D4D65' }}>{a.error}</span>
+                  : <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#7283A1' }}>{a.error}</span>
                 }
               </div>
             ))}
@@ -381,7 +381,7 @@ function RttGraph({ samples }) {
           : <circle key={i} cx={p.x} cy={p.y} r="2.5" fill="#00FF9C" opacity="0.9" />
         )}
         {[maxMs, maxMs / 2, 0].map((v, i) => (
-          <text key={i} x={W - 2} y={PAD + (i / 2) * (H - PAD * 2) + 4} fontSize="9" fill="#3D4D65"
+          <text key={i} x={W - 2} y={PAD + (i / 2) * (H - PAD * 2) + 4} fontSize="9" fill="#7283A1"
             fontFamily="JetBrains Mono, monospace" textAnchor="end">{Math.round(v)}ms</text>
         ))}
       </svg>
@@ -395,35 +395,35 @@ function RttGraph({ samples }) {
 
 const s = {
   wrap: { display: 'flex', flexDirection: 'column', gap: 18, animation: 'fadeIn 0.2s ease' },
-  title: { fontSize: 22, fontWeight: 600, color: '#E8EDF5', marginBottom: 4 },
-  sub: { color: '#8892A4', fontSize: 13, marginBottom: 4 },
-  controls: { display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', background: '#111827', border: '1px solid #1E2D45', borderRadius: 8, padding: '16px 20px' },
+  title: { fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 },
+  sub: { color: 'var(--text-muted)', fontSize: 13, marginBottom: 4 },
+  controls: { display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8, padding: '16px 20px' },
   fg: { display: 'flex', flexDirection: 'column', gap: 6 },
-  label: { fontSize: 10, fontWeight: 500, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
-  input: { background: '#0D1525', border: '1px solid #1E2D45', borderRadius: 6, color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace', fontSize: 13, padding: '8px 12px', outline: 'none', width: 220 },
-  select: { background: '#0D1525', border: '1px solid #1E2D45', borderRadius: 6, color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace', fontSize: 13, padding: '8px 12px', outline: 'none', width: 100 },
+  label: { fontSize: 10, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  input: { background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', fontSize: 13, padding: '8px 12px', outline: 'none', width: 220 },
+  select: { background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', fontSize: 13, padding: '8px 12px', outline: 'none', width: 100 },
   checkboxRow: { display: 'flex', alignItems: 'center', gap: 6, height: 36 },
-  modeToggle: { display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid #1E2D45' },
-  modeBtn: { background: '#0D1525', border: 'none', color: '#8892A4', padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'Inter, sans-serif', fontWeight: 500, whiteSpace: 'nowrap' },
-  modeBtnActive: { background: 'rgba(0,212,255,0.12)', color: '#00D4FF' },
-  btn: { background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.3)', color: '#00D4FF', borderRadius: 6, padding: '8px 20px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 },
-  btnStop: { background: 'rgba(255,75,106,0.1)', border: '1px solid rgba(255,75,106,0.3)', color: '#FF4B6A' },
-  spinner: { width: 10, height: 10, borderRadius: '50%', border: '2px solid rgba(0,212,255,0.3)', borderTopColor: '#00D4FF', display: 'inline-block', animation: 'spin 0.7s linear infinite' },
+  modeToggle: { display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' },
+  modeBtn: { background: 'var(--bg-input)', border: 'none', color: 'var(--text-muted)', padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'Inter, sans-serif', fontWeight: 500, whiteSpace: 'nowrap' },
+  modeBtnActive: { background: 'rgba(var(--cyan-rgb), 0.12)', color: 'var(--cyan)' },
+  btn: { background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.3)', color: 'var(--cyan)', borderRadius: 6, padding: '8px 20px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 },
+  btnStop: { background: 'rgba(var(--red-rgb), 0.1)', border: '1px solid rgba(var(--red-rgb), 0.3)', color: 'var(--red)' },
+  spinner: { width: 10, height: 10, borderRadius: '50%', border: '2px solid rgba(var(--cyan-rgb), 0.3)', borderTopColor: 'var(--cyan)', display: 'inline-block', animation: 'spin 0.7s linear infinite' },
 
   statsRow: { display: 'flex', gap: 12, flexWrap: 'wrap' },
-  card: { flex: '1 1 120px', background: '#111827', border: '1px solid #1E2D45', borderRadius: 8, padding: '14px 18px' },
-  cardLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 },
+  card: { flex: '1 1 120px', background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8, padding: '14px 18px' },
+  cardLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 },
   cardValue: { fontSize: 22, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', lineHeight: 1 },
   section: { display: 'flex', flexDirection: 'column', gap: 8 },
-  sectionLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
-  graphWrap: { background: '#080D18', border: '1px solid #1E2D45', borderRadius: 8, padding: '14px 16px 10px' },
-  liveLog: { background: '#080D18', border: '1px solid #1E2D45', borderRadius: 8, padding: '8px 14px', display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 260, overflowY: 'auto' },
-  logRow: { display: 'flex', alignItems: 'center', gap: 12, fontFamily: 'JetBrains Mono, monospace', fontSize: 12, padding: '3px 0', borderBottom: '1px solid rgba(30,45,69,0.4)' },
-  logSeq: { color: '#3D4D65', fontSize: 10, width: 36, flexShrink: 0 },
-  placeholder: { textAlign: 'center', color: '#3D4D65', padding: '60px 0', fontFamily: 'JetBrains Mono, monospace', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  errorBanner: { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: 'rgba(255,75,106,0.08)', border: '1px solid rgba(255,75,106,0.3)', borderRadius: 8, animation: 'fadeIn 0.2s ease' },
-  errorBannerIcon: { fontSize: 16, color: '#FF4B6A', flexShrink: 0 },
-  errorBannerMsg: { flex: 1, fontSize: 12, color: '#FF4B6A', fontFamily: 'JetBrains Mono, monospace' },
-  errorBannerClose: { background: 'transparent', border: 'none', color: '#FF4B6A', cursor: 'pointer', fontSize: 14, padding: '0 4px', fontFamily: 'Inter, sans-serif' },
-  clearBtn: { background: 'rgba(255,75,106,0.08)', border: '1px solid rgba(255,75,106,0.25)', color: '#FF4B6A', borderRadius: 6, padding: '6px 14px', fontSize: 11, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' },
+  sectionLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  graphWrap: { background: 'var(--bg-deep)', border: '1px solid var(--border)', borderRadius: 8, padding: '14px 16px 10px' },
+  liveLog: { background: 'var(--bg-deep)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 14px', display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 260, overflowY: 'auto' },
+  logRow: { display: 'flex', alignItems: 'center', gap: 12, fontFamily: 'JetBrains Mono, monospace', fontSize: 12, padding: '3px 0', borderBottom: '1px solid rgba(var(--border-rgb), 0.4)' },
+  logSeq: { color: 'var(--text-faint)', fontSize: 10, width: 36, flexShrink: 0 },
+  placeholder: { textAlign: 'center', color: 'var(--text-faint)', padding: '60px 0', fontFamily: 'JetBrains Mono, monospace', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  errorBanner: { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: 'rgba(var(--red-rgb), 0.08)', border: '1px solid rgba(var(--red-rgb), 0.3)', borderRadius: 8, animation: 'fadeIn 0.2s ease' },
+  errorBannerIcon: { fontSize: 16, color: 'var(--red)', flexShrink: 0 },
+  errorBannerMsg: { flex: 1, fontSize: 12, color: 'var(--red)', fontFamily: 'JetBrains Mono, monospace' },
+  errorBannerClose: { background: 'transparent', border: 'none', color: 'var(--red)', cursor: 'pointer', fontSize: 14, padding: '0 4px', fontFamily: 'Inter, sans-serif' },
+  clearBtn: { background: 'rgba(var(--red-rgb), 0.08)', border: '1px solid rgba(var(--red-rgb), 0.25)', color: 'var(--red)', borderRadius: 6, padding: '6px 14px', fontSize: 11, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap' },
 };

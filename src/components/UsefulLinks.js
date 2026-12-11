@@ -65,35 +65,35 @@ export default function UsefulLinks() {
 
 const s = {
   wrap: { display: 'flex', flexDirection: 'column', gap: 24, animation: 'fadeIn 0.2s ease' },
-  title: { fontSize: 22, fontWeight: 600, color: '#E8EDF5', marginBottom: 4 },
-  sub: { color: '#8892A4', fontSize: 13, marginBottom: 4 },
+  title: { fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 },
+  sub: { color: 'var(--text-muted)', fontSize: 13, marginBottom: 4 },
 
   section: { display: 'flex', flexDirection: 'column', gap: 10 },
-  sectionLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 500 },
+  sectionLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 500 },
 
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 },
   card: {
     display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'left',
-    background: '#111827', border: '1px solid #1E2D45', borderRadius: 8,
+    background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8,
     padding: '14px 16px', cursor: 'pointer', fontFamily: 'Inter, sans-serif',
   },
   cardHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  cardName: { fontSize: 13, fontWeight: 600, color: '#E8EDF5' },
-  cardArrow: { fontSize: 13, color: '#00D4FF', flexShrink: 0 },
-  cardDesc: { fontSize: 11.5, color: '#8892A4', lineHeight: 1.5, margin: 0 },
+  cardName: { fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' },
+  cardArrow: { fontSize: 13, color: 'var(--cyan)', flexShrink: 0 },
+  cardDesc: { fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 },
   cardFooter: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  cardDomain: { fontSize: 10.5, color: '#00D4FF', fontFamily: 'JetBrains Mono, monospace' },
-  cardProvider: { fontSize: 10.5, color: '#3D4D65' },
+  cardDomain: { fontSize: 10.5, color: 'var(--cyan)', fontFamily: 'JetBrains Mono, monospace' },
+  cardProvider: { fontSize: 10.5, color: 'var(--text-faint)' },
 
   privacyNote: {
     display: 'flex', alignItems: 'flex-start', gap: 10,
-    padding: '12px 16px', background: 'rgba(0,212,255,0.05)',
-    border: '1px solid rgba(0,212,255,0.15)', borderRadius: 8,
-    fontSize: 12, color: '#8892A4', lineHeight: 1.6,
+    padding: '12px 16px', background: 'rgba(var(--cyan-rgb), 0.05)',
+    border: '1px solid rgba(var(--cyan-rgb), 0.15)', borderRadius: 8,
+    fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6,
   },
   privacyIcon: { fontSize: 14, flexShrink: 0 },
   inlineLink: {
-    background: 'transparent', border: 'none', color: '#00D4FF',
+    background: 'transparent', border: 'none', color: 'var(--cyan)',
     cursor: 'pointer', fontSize: 12, padding: 0, textDecoration: 'underline',
     fontFamily: 'Inter, sans-serif',
   },

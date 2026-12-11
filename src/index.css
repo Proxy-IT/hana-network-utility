@@ -6,6 +6,17 @@
   --bg-input:    #0D1525;
   --border:      #1E2D45;
   --border-lit:  #2A4060;
+  --bg-deep:     #080D18;
+  --border-mid:  #2A3A50;
+
+  /* Channel tokens. Tints are written rgba(var(--cyan-rgb), 0.12) rather than as
+     one token per opacity, so a theme overrides the colour once and every tint
+     built from it follows. */
+  --cyan-rgb:    0, 212, 255;
+  --red-rgb:     255, 75, 106;
+  --green-rgb:   0, 255, 156;
+  --amber-rgb:   255, 176, 32;
+  --border-rgb:  30, 45, 69;
   --cyan:        #00D4FF;
   --cyan-dim:    rgba(0, 212, 255, 0.12);
   --cyan-glow:   rgba(0, 212, 255, 0.25);
@@ -14,7 +25,11 @@
   --amber:       #FFB020;
   --text-primary:#E8EDF5;
   --text-muted:  #8892A4;
-  --text-faint:  #3D4D65;
+  /* Raised from #3D4D65, which sat at 2.07:1 on the panel background and failed
+     WCAG AA for normal text by more than half. This is the dimmest value that
+     clears 4.5:1 on all three surfaces (4.63 panel / 4.76 input / 5.07 deep)
+     while staying clearly below --text-muted, so the hierarchy survives. */
+  --text-faint:  #7283A1;
   --font-ui:     'Inter', system-ui, sans-serif;
   --font-mono:   'JetBrains Mono', 'Courier New', monospace;
   --radius:      6px;

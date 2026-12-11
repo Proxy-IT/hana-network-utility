@@ -292,7 +292,7 @@ const us = {
   card: { background: '#111827', border: '1px solid #1E2D45', borderRadius: 8, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12 },
   topRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' },
   verBlock: { display: 'flex', flexDirection: 'column', gap: 3 },
-  verLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  verLabel: { fontSize: 10, color: '#7283A1', textTransform: 'uppercase', letterSpacing: '0.1em' },
   verValue: { fontSize: 18, fontWeight: 600, color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace' },
   patchNotesLink: { background: 'transparent', border: 'none', color: '#00D4FF', cursor: 'pointer', fontSize: 11, padding: 0, marginTop: 2, textAlign: 'left', fontFamily: 'Inter, sans-serif' },
   checkBtn: { background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.3)', color: '#00D4FF', borderRadius: 6, padding: '8px 18px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 },
@@ -307,7 +307,7 @@ const us = {
   progressPct: { fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#8892A4', width: 36, textAlign: 'right' },
   autoRow: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', borderTop: '1px solid rgba(30,45,69,0.5)', paddingTop: 12 },
   autoText: { fontSize: 12, color: '#8892A4' },
-  autoHint: { fontSize: 11, color: '#3D4D65', marginTop: 4, marginLeft: 24 },
+  autoHint: { fontSize: 11, color: '#7283A1', marginTop: 4, marginLeft: 24 },
 };
 
 function DetailRow({ label, value }) {
@@ -332,7 +332,7 @@ const s = {
 
   hero: {
     display: 'flex', alignItems: 'center', gap: 24,
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 12, padding: '24px 28px',
   },
   logoWrap: {
@@ -341,93 +341,93 @@ const s = {
   },
   logoImg: {
     width: 80, height: 80, borderRadius: '50%',
-    objectFit: 'cover', border: '2px solid rgba(0,212,255,0.2)',
+    objectFit: 'cover', border: '2px solid rgba(var(--cyan-rgb), 0.2)',
     position: 'relative', zIndex: 1,
   },
   logoPulse: {
     position: 'absolute', inset: 0, borderRadius: '50%',
-    border: '2px solid #00D4FF',
+    border: '2px solid var(--cyan)',
     animation: 'pulse-ring 2.5s ease-out infinite',
   },
   heroText: { display: 'flex', flexDirection: 'column', gap: 4 },
   heroTitle: {
-    fontSize: 36, fontWeight: 700, color: '#E8EDF5',
+    fontSize: 36, fontWeight: 700, color: 'var(--text-primary)',
     letterSpacing: '-0.03em', lineHeight: 1, margin: 0,
   },
-  heroSub: { fontSize: 13, color: '#8892A4', margin: 0 },
+  heroSub: { fontSize: 13, color: 'var(--text-muted)', margin: 0 },
   versionBadge: {
     display: 'inline-block',
-    background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.25)',
-    color: '#00D4FF', borderRadius: 20, padding: '3px 12px',
+    background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.25)',
+    color: 'var(--cyan)', borderRadius: 20, padding: '3px 12px',
     fontSize: 11, fontFamily: 'JetBrains Mono, monospace', fontWeight: 500,
     marginTop: 4, alignSelf: 'flex-start',
   },
 
   tagline: {
-    fontSize: 13, color: '#8892A4', lineHeight: 1.7,
-    padding: '14px 18px', background: '#080D18',
-    border: '1px solid #1E2D45', borderRadius: 8,
+    fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.7,
+    padding: '14px 18px', background: 'var(--bg-deep)',
+    border: '1px solid var(--border)', borderRadius: 8,
     fontStyle: 'italic',
   },
 
   section: { display: 'flex', flexDirection: 'column', gap: 10 },
   sectionLabel: {
-    fontSize: 10, color: '#3D4D65', textTransform: 'uppercase',
+    fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase',
     letterSpacing: '0.1em', fontWeight: 500,
   },
 
   moduleGrid: {
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 8, overflow: 'hidden',
   },
   moduleRow: {
     display: 'flex', alignItems: 'flex-start', gap: 14,
-    padding: '10px 16px', borderBottom: '1px solid rgba(30,45,69,0.5)',
+    padding: '10px 16px', borderBottom: '1px solid rgba(var(--border-rgb), 0.5)',
   },
-  moduleIcon: { fontSize: 16, color: '#00D4FF', flexShrink: 0, marginTop: 1, width: 18, textAlign: 'center' },
+  moduleIcon: { fontSize: 16, color: 'var(--cyan)', flexShrink: 0, marginTop: 1, width: 18, textAlign: 'center' },
   moduleBody: { display: 'flex', flexDirection: 'column', gap: 2 },
-  moduleName: { fontSize: 12, fontWeight: 600, color: '#E8EDF5' },
-  moduleDesc: { fontSize: 11, color: '#8892A4', lineHeight: 1.5 },
+  moduleName: { fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' },
+  moduleDesc: { fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 },
 
   twoCol: { display: 'flex', gap: 16 },
 
   linkCard: {
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 8, overflow: 'hidden', flex: 1,
   },
   linkRow: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     padding: '10px 16px',
     background: 'transparent', border: 'none',
-    borderBottom: '1px solid rgba(30,45,69,0.5)',
+    borderBottom: '1px solid rgba(var(--border-rgb), 0.5)',
     cursor: 'pointer', width: '100%', textAlign: 'left',
-    color: '#00D4FF', fontFamily: 'Inter, sans-serif',
+    color: 'var(--cyan)', fontFamily: 'Inter, sans-serif',
   },
-  linkLabel: { fontSize: 12, color: '#00D4FF' },
-  linkArrow: { fontSize: 12, color: '#3D4D65' },
+  linkLabel: { fontSize: 12, color: 'var(--cyan)' },
+  linkArrow: { fontSize: 12, color: 'var(--text-faint)' },
 
   detailCard: {
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 8, overflow: 'hidden',
   },
   detailRow: {
     display: 'flex', justifyContent: 'space-between',
-    padding: '9px 16px', borderBottom: '1px solid rgba(30,45,69,0.5)',
+    padding: '9px 16px', borderBottom: '1px solid rgba(var(--border-rgb), 0.5)',
   },
-  detailLabel: { fontSize: 11, color: '#3D4D65' },
-  detailValue: { fontSize: 11, color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace' },
+  detailLabel: { fontSize: 11, color: 'var(--text-faint)' },
+  detailValue: { fontSize: 11, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace' },
 
   privacyNote: {
     display: 'flex', alignItems: 'flex-start', gap: 10,
     padding: '12px 16px',
-    background: 'rgba(0,212,255,0.04)', border: '1px solid rgba(0,212,255,0.15)',
-    borderRadius: 8, fontSize: 11, color: '#8892A4', lineHeight: 1.6,
+    background: 'rgba(var(--cyan-rgb), 0.04)', border: '1px solid rgba(var(--cyan-rgb), 0.15)',
+    borderRadius: 8, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6,
   },
   privacyIcon: { fontSize: 14, flexShrink: 0 },
 
   footer: {
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    gap: 8, fontSize: 11, color: '#3D4D65', fontStyle: 'italic',
+    gap: 8, fontSize: 11, color: 'var(--text-faint)', fontStyle: 'italic',
     paddingTop: 4,
   },
 
@@ -435,13 +435,13 @@ const s = {
   feedbackBtn: {
     display: 'flex', alignItems: 'center', gap: 14, flex: 1,
     padding: '14px 18px', textAlign: 'left',
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 8, cursor: 'pointer',
     fontFamily: 'Inter, sans-serif',
     transition: 'border-color 0.15s, background 0.15s',
   },
   feedbackIcon: { fontSize: 22, flexShrink: 0 },
   feedbackText: { display: 'flex', flexDirection: 'column', gap: 2 },
-  feedbackTitle: { fontSize: 13, fontWeight: 600, color: '#E8EDF5' },
-  feedbackSub: { fontSize: 11, color: '#8892A4' },
+  feedbackTitle: { fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' },
+  feedbackSub: { fontSize: 11, color: 'var(--text-muted)' },
 };

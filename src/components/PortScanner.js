@@ -339,7 +339,7 @@ export default function PortScanner() {
         <div style={s.statsRow}>
           <StatCard label="Scanned"  value={results.length}       color="#8892A4" />
           <StatCard label="Open"     value={openPorts.length}     color="#00FF9C" />
-          <StatCard label="Closed"   value={closedPorts.length}   color="#3D4D65" />
+          <StatCard label="Closed"   value={closedPorts.length}   color="#7283A1" />
           <StatCard label="Filtered" value={filteredPorts.length} color="#FFB020" />
         </div>
       )}
@@ -355,13 +355,13 @@ export default function PortScanner() {
               <span style={{ width: 100 }}>STATUS</span>
             </div>
             {sortedResults.map((r, i) => {
-              const color = r.status === 'open' ? '#00FF9C' : r.status === 'filtered' ? '#FFB020' : '#3D4D65';
+              const color = r.status === 'open' ? '#00FF9C' : r.status === 'filtered' ? '#FFB020' : '#7283A1';
               return (
                 <div key={i} style={{ ...s.row, ...(r.status === 'open' ? s.rowOpen : {}) }}>
-                  <span style={{ width: 70, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: r.status === 'open' ? 600 : 400, color: r.status === 'open' ? '#E8EDF5' : '#3D4D65' }}>
+                  <span style={{ width: 70, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: r.status === 'open' ? 600 : 400, color: r.status === 'open' ? '#E8EDF5' : '#7283A1' }}>
                     {r.port}
                   </span>
-                  <span style={{ flex: 1, fontSize: 12, color: r.status === 'open' ? '#E8EDF5' : '#3D4D65', fontFamily: 'JetBrains Mono, monospace' }}>
+                  <span style={{ flex: 1, fontSize: 12, color: r.status === 'open' ? '#E8EDF5' : '#7283A1', fontFamily: 'JetBrains Mono, monospace' }}>
                     {r.service}
                   </span>
                   <span style={{ width: 100 }}>
@@ -397,63 +397,63 @@ function StatCard({ label, value, color }) {
 
 const s = {
   wrap: { display: 'flex', flexDirection: 'column', gap: 18, animation: 'fadeIn 0.2s ease' },
-  title: { fontSize: 22, fontWeight: 600, color: '#E8EDF5', marginBottom: 4 },
-  sub: { color: '#8892A4', fontSize: 13, marginBottom: 4 },
+  title: { fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 },
+  sub: { color: 'var(--text-muted)', fontSize: 13, marginBottom: 4 },
 
-  disclaimerBox: { background: 'rgba(255,176,32,0.06)', border: '1px solid rgba(255,176,32,0.3)', borderRadius: 8, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12 },
+  disclaimerBox: { background: 'rgba(var(--amber-rgb), 0.06)', border: '1px solid rgba(var(--amber-rgb), 0.3)', borderRadius: 8, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12 },
   disclaimerHeader: { display: 'flex', alignItems: 'center', gap: 10 },
-  disclaimerIcon: { fontSize: 18, color: '#FFB020', flexShrink: 0 },
-  disclaimerTitle: { fontSize: 13, fontWeight: 600, color: '#FFB020' },
-  disclaimerText: { fontSize: 12, color: '#8892A4', lineHeight: 1.7 },
+  disclaimerIcon: { fontSize: 18, color: 'var(--amber)', flexShrink: 0 },
+  disclaimerTitle: { fontSize: 13, fontWeight: 600, color: 'var(--amber)' },
+  disclaimerText: { fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7 },
   disclaimerCheck: { display: 'flex', alignItems: 'center', cursor: 'pointer', marginTop: 4 },
 
-  controls: { display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', background: '#111827', border: '1px solid #1E2D45', borderRadius: 8, padding: '16px 20px' },
+  controls: { display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8, padding: '16px 20px' },
   fg: { display: 'flex', flexDirection: 'column', gap: 6 },
-  label: { fontSize: 10, fontWeight: 500, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
-  input: { background: '#0D1525', border: '1px solid #1E2D45', borderRadius: 6, color: '#E8EDF5', fontFamily: 'JetBrains Mono, monospace', fontSize: 13, padding: '8px 12px', outline: 'none' },
-  btn: { background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.3)', color: '#00D4FF', borderRadius: 6, padding: '8px 20px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 },
+  label: { fontSize: 10, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  input: { background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', fontSize: 13, padding: '8px 12px', outline: 'none' },
+  btn: { background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.3)', color: 'var(--cyan)', borderRadius: 6, padding: '8px 20px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 },
   btnOff: { opacity: 0.4, cursor: 'not-allowed' },
-  btnStop: { background: 'rgba(255,75,106,0.1)', border: '1px solid rgba(255,75,106,0.3)', color: '#FF4B6A' },
-  spinner: { width: 10, height: 10, borderRadius: '50%', border: '2px solid rgba(0,212,255,0.3)', borderTopColor: '#00D4FF', display: 'inline-block', animation: 'spin 0.7s linear infinite' },
+  btnStop: { background: 'rgba(var(--red-rgb), 0.1)', border: '1px solid rgba(var(--red-rgb), 0.3)', color: 'var(--red)' },
+  spinner: { width: 10, height: 10, borderRadius: '50%', border: '2px solid rgba(var(--cyan-rgb), 0.3)', borderTopColor: 'var(--cyan)', display: 'inline-block', animation: 'spin 0.7s linear infinite' },
 
-  portSection: { background: '#111827', border: '1px solid #1E2D45', borderRadius: 8, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 },
+  portSection: { background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 },
   portSectionHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
   groupBtns: { display: 'flex', gap: 6, flexWrap: 'wrap' },
-  groupBtn: { background: '#0D1525', border: '1px solid #1E2D45', color: '#8892A4', borderRadius: 5, padding: '4px 12px', fontSize: 11, cursor: 'pointer', fontFamily: 'Inter, sans-serif', fontWeight: 500 },
-  groupBtnActive: { background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.3)', color: '#00D4FF' },
+  groupBtn: { background: 'var(--bg-input)', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: 5, padding: '4px 12px', fontSize: 11, cursor: 'pointer', fontFamily: 'Inter, sans-serif', fontWeight: 500 },
+  groupBtnActive: { background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.3)', color: 'var(--cyan)' },
   portGrid: { display: 'flex', flexWrap: 'wrap', gap: 6 },
   portChip: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, padding: '6px 10px', borderRadius: 6, cursor: 'pointer', border: '1px solid', minWidth: 70, transition: 'all 0.15s' },
-  portChipOn: { background: 'rgba(0,212,255,0.1)', borderColor: 'rgba(0,212,255,0.35)', color: '#00D4FF' },
-  portChipOff: { background: '#0D1525', borderColor: '#1E2D45', color: '#3D4D65' },
+  portChipOn: { background: 'rgba(var(--cyan-rgb), 0.1)', borderColor: 'rgba(var(--cyan-rgb), 0.35)', color: 'var(--cyan)' },
+  portChipOff: { background: 'var(--bg-input)', borderColor: 'var(--border)', color: 'var(--text-faint)' },
   portNum: { fontSize: 13, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace' },
   portSvc: { fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' },
   customRow: { display: 'flex', alignItems: 'center', gap: 12 },
 
   progressWrap: { display: 'flex', alignItems: 'center', gap: 12 },
-  progressTrack: { flex: 1, height: 4, background: '#1A2235', borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: '100%', background: '#00D4FF', borderRadius: 2, transition: 'width 0.2s ease', boxShadow: '0 0 8px rgba(0,212,255,0.4)' },
-  progressLabel: { fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#8892A4', width: 36 },
+  progressTrack: { flex: 1, height: 4, background: 'var(--bg-card)', borderRadius: 2, overflow: 'hidden' },
+  progressFill: { height: '100%', background: 'var(--cyan)', borderRadius: 2, transition: 'width 0.2s ease', boxShadow: '0 0 8px rgba(var(--cyan-rgb), 0.4)' },
+  progressLabel: { fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-muted)', width: 36 },
 
   statsRow: { display: 'flex', gap: 12 },
-  card: { flex: 1, background: '#111827', border: '1px solid #1E2D45', borderRadius: 8, padding: '14px 18px' },
-  cardLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 },
+  card: { flex: 1, background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 8, padding: '14px 18px' },
+  cardLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 },
 
   section: { display: 'flex', flexDirection: 'column', gap: 8 },
-  sectionLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
-  table: { background: '#080D18', border: '1px solid #1E2D45', borderRadius: 8, overflow: 'hidden' },
-  tableHeader: { display: 'flex', gap: 8, padding: '10px 16px', background: '#111827', borderBottom: '1px solid #1E2D45', fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.08em' },
-  row: { display: 'flex', gap: 8, padding: '9px 16px', borderBottom: '1px solid rgba(30,45,69,0.5)', alignItems: 'center', animation: 'fadeIn 0.1s ease' },
-  rowOpen: { background: 'rgba(0,255,156,0.03)' },
+  sectionLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  table: { background: 'var(--bg-deep)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' },
+  tableHeader: { display: 'flex', gap: 8, padding: '10px 16px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.08em' },
+  row: { display: 'flex', gap: 8, padding: '9px 16px', borderBottom: '1px solid rgba(var(--border-rgb), 0.5)', alignItems: 'center', animation: 'fadeIn 0.1s ease' },
+  rowOpen: { background: 'rgba(var(--green-rgb), 0.03)' },
   statusBadge: { padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 500, border: '1px solid', fontFamily: 'JetBrains Mono, monospace', whiteSpace: 'nowrap' },
 
-  placeholder: { textAlign: 'center', color: '#3D4D65', padding: '60px 0', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 },
-  errorBanner: { display:'flex', alignItems:'center', gap:10, padding:'12px 16px', background:'rgba(255,75,106,0.08)', border:'1px solid rgba(255,75,106,0.3)', borderRadius:8, animation:'fadeIn 0.2s ease' },
-  errorBannerIcon: { fontSize:16, color:'#FF4B6A', flexShrink:0 },
-  errorBannerMsg: { flex:1, fontSize:12, color:'#FF4B6A', fontFamily:'JetBrains Mono, monospace' },
-  errorBannerClose: { background:'transparent', border:'none', color:'#FF4B6A', cursor:'pointer', fontSize:14, padding:'0 4px', fontFamily:'Inter, sans-serif' },
+  placeholder: { textAlign: 'center', color: 'var(--text-faint)', padding: '60px 0', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 },
+  errorBanner: { display:'flex', alignItems:'center', gap:10, padding:'12px 16px', background:'rgba(var(--red-rgb), 0.08)', border:'1px solid rgba(var(--red-rgb), 0.3)', borderRadius:8, animation:'fadeIn 0.2s ease' },
+  errorBannerIcon: { fontSize:16, color:'var(--red)', flexShrink:0 },
+  errorBannerMsg: { flex:1, fontSize:12, color:'var(--red)', fontFamily:'JetBrains Mono, monospace' },
+  errorBannerClose: { background:'transparent', border:'none', color:'var(--red)', cursor:'pointer', fontSize:14, padding:'0 4px', fontFamily:'Inter, sans-serif' },
   clearBtn: {
-    background: 'rgba(255,75,106,0.08)', border: '1px solid rgba(255,75,106,0.25)',
-    color: '#FF4B6A', borderRadius: 6, padding: '6px 14px',
+    background: 'rgba(var(--red-rgb), 0.08)', border: '1px solid rgba(var(--red-rgb), 0.25)',
+    color: 'var(--red)', borderRadius: 6, padding: '6px 14px',
     fontSize: 11, fontWeight: 500, cursor: 'pointer',
     fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap',
   },

@@ -83,7 +83,7 @@ export default function App() {
 }
 
 const layout = {
-  app:     { display: 'flex', height: '100vh', overflow: 'hidden', background: '#0A0E1A' },
+  app:     { display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--bg)' },
   main:    { flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' },
   content: { flex: 1, padding: '32px 36px', maxWidth: 960 },
 };

@@ -22,7 +22,7 @@ const DEMO_INTERFACES = {
 };
 
 const TYPE_LABEL = { wired: 'Wired', wifi: 'Wi-Fi', other: 'Other', unknown: 'Unknown' };
-const TYPE_COLOR = { wired: '#00D4FF', wifi: '#00FF9C', other: '#FFB020', unknown: '#3D4D65' };
+const TYPE_COLOR = { wired: '#00D4FF', wifi: '#00FF9C', other: '#FFB020', unknown: '#7283A1' };
 
 const INSTRUCTIONS = {
   title: 'How to use IP Info & WhoIs',
@@ -525,50 +525,50 @@ function ErrorBox({ message }) {
 // ── Styles ────────────────────────────────────────────────────────────────────
 const s = {
   wrap: { display: 'flex', flexDirection: 'column', gap: 24, animation: 'fadeIn 0.2s ease' },
-  title: { fontSize: 22, fontWeight: 600, color: '#E8EDF5', marginBottom: 4 },
-  sub: { color: '#8892A4', fontSize: 13, marginBottom: 4 },
+  title: { fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 },
+  sub: { color: 'var(--text-muted)', fontSize: 13, marginBottom: 4 },
 
   section: { display: 'flex', flexDirection: 'column', gap: 12 },
   sectionHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  sectionLabel: { fontSize: 10, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 500 },
+  sectionLabel: { fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 500 },
   refreshBtn: {
-    background: 'transparent', border: '1px solid #1E2D45',
-    color: '#8892A4', borderRadius: 5, padding: '4px 10px',
+    background: 'transparent', border: '1px solid var(--border)',
+    color: 'var(--text-muted)', borderRadius: 5, padding: '4px 10px',
     fontSize: 11, cursor: 'pointer', fontFamily: 'Inter, sans-serif',
   },
 
   myIpCard: {
-    background: '#111827', border: '1px solid rgba(0,212,255,0.2)',
+    background: 'var(--bg-panel)', border: '1px solid rgba(var(--cyan-rgb), 0.2)',
     borderRadius: 10, overflow: 'hidden',
   },
   myIpMain: {
-    background: 'rgba(0,212,255,0.05)', borderBottom: '1px solid #1E2D45',
+    background: 'rgba(var(--cyan-rgb), 0.05)', borderBottom: '1px solid var(--border)',
     padding: '20px 24px',
   },
   myIpAddress: {
-    fontSize: 32, fontWeight: 700, color: '#00D4FF',
+    fontSize: 32, fontWeight: 700, color: 'var(--cyan)',
     fontFamily: 'JetBrains Mono, monospace', letterSpacing: '-0.02em',
     lineHeight: 1, marginBottom: 6,
   },
-  myIpLocation: { fontSize: 13, color: '#8892A4' },
+  myIpLocation: { fontSize: 13, color: 'var(--text-muted)' },
 
   fg: { display: 'flex', flexDirection: 'column', gap: 6 },
-  label: { fontSize: 10, fontWeight: 500, color: '#3D4D65', textTransform: 'uppercase', letterSpacing: '0.1em' },
+  label: { fontSize: 10, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.1em' },
   select: {
-    background: '#0D1525', border: '1px solid #1E2D45', borderRadius: 6, color: '#E8EDF5',
+    background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-primary)',
     fontFamily: 'JetBrains Mono, monospace', fontSize: 13, padding: '8px 12px', outline: 'none', width: 280,
   },
 
   inputRow: { display: 'flex', gap: 10 },
   input: {
-    flex: 1, background: '#0D1525', border: '1px solid #1E2D45',
-    borderRadius: 6, color: '#E8EDF5',
+    flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border)',
+    borderRadius: 6, color: 'var(--text-primary)',
     fontFamily: 'JetBrains Mono, monospace', fontSize: 13,
     padding: '8px 12px', outline: 'none',
   },
   btn: {
-    background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.3)',
-    color: '#00D4FF', borderRadius: 6, padding: '8px 20px',
+    background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.3)',
+    color: 'var(--cyan)', borderRadius: 6, padding: '8px 20px',
     fontSize: 13, fontWeight: 500, cursor: 'pointer',
     fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap',
     display: 'flex', alignItems: 'center', gap: 6,
@@ -576,68 +576,68 @@ const s = {
   btnOff: { opacity: 0.5, cursor: 'not-allowed' },
   spinner: {
     width: 10, height: 10, borderRadius: '50%',
-    border: '2px solid rgba(0,212,255,0.3)', borderTopColor: '#00D4FF',
+    border: '2px solid rgba(var(--cyan-rgb), 0.3)', borderTopColor: 'var(--cyan)',
     display: 'inline-block', animation: 'spin 0.7s linear infinite',
   },
 
   resultCard: {
-    background: '#111827', border: '1px solid #1E2D45',
+    background: 'var(--bg-panel)', border: '1px solid var(--border)',
     borderRadius: 10, overflow: 'hidden',
   },
   resultIpHeader: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '14px 20px', background: '#0D1525',
-    borderBottom: '1px solid #1E2D45',
+    padding: '14px 20px', background: 'var(--bg-input)',
+    borderBottom: '1px solid var(--border)',
   },
   resultIp: {
-    fontSize: 18, fontWeight: 600, color: '#E8EDF5',
+    fontSize: 18, fontWeight: 600, color: 'var(--text-primary)',
     fontFamily: 'JetBrains Mono, monospace',
   },
   resultCountryBadge: {
-    background: 'rgba(0,212,255,0.1)', border: '1px solid rgba(0,212,255,0.25)',
-    color: '#00D4FF', borderRadius: 4, padding: '3px 10px',
+    background: 'rgba(var(--cyan-rgb), 0.1)', border: '1px solid rgba(var(--cyan-rgb), 0.25)',
+    color: 'var(--cyan)', borderRadius: 4, padding: '3px 10px',
     fontSize: 11, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace',
   },
   whoisBadge: {
-    background: 'rgba(0,255,156,0.1)', border: '1px solid rgba(0,255,156,0.25)',
-    color: '#00FF9C', borderRadius: 4, padding: '3px 10px',
+    background: 'rgba(var(--green-rgb), 0.1)', border: '1px solid rgba(var(--green-rgb), 0.25)',
+    color: 'var(--green)', borderRadius: 4, padding: '3px 10px',
     fontSize: 11, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace',
   },
 
   detailGrid: { padding: '4px 0' },
   detailRow: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-    padding: '8px 20px', borderBottom: '1px solid rgba(30,45,69,0.5)',
+    padding: '8px 20px', borderBottom: '1px solid rgba(var(--border-rgb), 0.5)',
     gap: 16,
   },
-  detailLabel: { fontSize: 11, color: '#3D4D65', flexShrink: 0, width: 130, paddingTop: 1 },
+  detailLabel: { fontSize: 11, color: 'var(--text-faint)', flexShrink: 0, width: 130, paddingTop: 1 },
   detailValue: {
-    fontSize: 12, color: '#E8EDF5',
+    fontSize: 12, color: 'var(--text-primary)',
     fontFamily: 'JetBrains Mono, monospace',
     textAlign: 'right', wordBreak: 'break-all',
   },
 
   rawToggle: {
     background: 'transparent', border: 'none',
-    color: '#3D4D65', cursor: 'pointer', fontSize: 11,
+    color: 'var(--text-faint)', cursor: 'pointer', fontSize: 11,
     fontFamily: 'Inter, sans-serif', padding: '10px 20px',
     textAlign: 'left', width: '100%',
   },
   rawOutput: {
-    background: '#080D18', borderTop: '1px solid #1E2D45',
+    background: 'var(--bg-deep)', borderTop: '1px solid var(--border)',
     padding: '14px 20px', fontFamily: 'JetBrains Mono, monospace',
-    fontSize: 10, color: '#8892A4', lineHeight: 1.7,
+    fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.7,
     overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-all',
     maxHeight: 300, overflowY: 'auto',
   },
 
   loadingBar: {
     display: 'flex', alignItems: 'center', gap: 10,
-    padding: '14px 16px', background: '#111827',
-    border: '1px solid #1E2D45', borderRadius: 8,
+    padding: '14px 16px', background: 'var(--bg-panel)',
+    border: '1px solid var(--border)', borderRadius: 8,
   },
   errorBox: {
-    background: 'rgba(255,75,106,0.06)', border: '1px solid rgba(255,75,106,0.2)',
+    background: 'rgba(var(--red-rgb), 0.06)', border: '1px solid rgba(var(--red-rgb), 0.2)',
     borderRadius: 8, padding: '12px 16px',
     display: 'flex', alignItems: 'flex-start',
   },
