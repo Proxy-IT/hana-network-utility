@@ -90,7 +90,7 @@ export function buildFindings(extended) {
 
   rows.push(
     extended.authorized
-      ? { id: 'trust', status: 'pass', label: 'Trust', detail: 'Trusted — verified against the system certificate store' }
+      ? { id: 'trust', status: 'pass', label: 'Trust', detail: 'Trusted — chains to a root certificate trusted on this computer' }
       : { id: 'trust', status: 'fail', label: 'Trust', detail: `Untrusted${extended.authorizationError ? ` (${extended.authorizationError})` : ''}` },
   );
 

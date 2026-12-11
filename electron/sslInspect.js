@@ -16,6 +16,35 @@ const net = require('net');
 const tls = require('tls');
 
 const SSL_INSPECT_TIMEOUT_MS = 10000;
+
+// Trust anchors for the "is this trusted" finding.
+//
+// Node's TLS does NOT consult the operating system's certificate store by
+// default — it verifies against its own bundled Mozilla root list. On a managed
+// machine whose organisation installs an internal root CA into Windows or the
+// macOS keychain, browsers trust internal sites while a default Node connection
+// reports them untrusted. For a tool aimed at IT staff that is exactly the case
+// that matters, so the bundled roots and the system store are combined.
+//
+// `ca` REPLACES Node's defaults rather than adding to them, which is why the
+// 'default' set has to be included explicitly. Computed once: reading the system
+// store is not free, and it does not change during a session.
+let trustAnchors;
+function getTrustAnchors() {
+  if (trustAnchors !== undefined) return trustAnchors;
+  trustAnchors = null;   // null → fall back to Node's defaults
+  try {
+    if (typeof tls.getCACertificates === 'function') {
+      trustAnchors = [...new Set([
+        ...tls.getCACertificates('default'),
+        ...tls.getCACertificates('system'),
+      ])];
+    }
+  } catch {
+    trustAnchors = null;
+  }
+  return trustAnchors;
+}
 const SSL_CHAIN_MAX_DEPTH    = 10;
 const SAN_MAX_LENGTH         = 4096;
 
@@ -63,20 +92,25 @@ function walkCertChain(leaf) {
     if (seen.has(key)) break;
     seen.add(key);
 
-    const subjectCN = (node.subject && node.subject.CN) || null;
-    const issuerCN  = (node.issuer  && node.issuer.CN)  || null;
+    const next = node.issuerCertificate;
+
+    // Self-issued is taken from Node's own chain building: a certificate that
+    // issued itself has issuerCertificate pointing back at itself. Comparing
+    // subject and issuer CNs instead is wrong in both directions — a self-signed
+    // appliance certificate with no CN reads as an incomplete chain, and a
+    // CA-issued leaf served without its intermediate reads as self-signed if its
+    // CN happens to equal the issuer's.
     links.push({
-      subjectCN,
-      issuerCN,
+      subjectCN:      (node.subject && node.subject.CN) || null,
+      issuerCN:       (node.issuer  && node.issuer.CN)  || null,
       validFrom:      node.valid_from ?? null,
       validTo:        node.valid_to   ?? null,
       serialNumber:   node.serialNumber   ?? null,
       fingerprint256: node.fingerprint256 ?? null,
-      selfIssued:     !!(subjectCN && issuerCN && subjectCN === issuerCN),
+      selfIssued:     next === node,
     });
 
-    const next = node.issuerCertificate;
-    if (!next || next === node) break;   // root self-reference
+    if (!next || next === node) break;   // root self-reference, or no issuer presented
     node = next;
   }
 
@@ -132,6 +166,8 @@ function inspectCertificate({ host, port, extended } = {}) {
         socket.setTimeout(0);
 
         const opts = { socket, servername: host, rejectUnauthorized: false };
+        const anchors = getTrustAnchors();
+        if (anchors) opts.ca = anchors;
         // requestOCSP has to be set at connect time — a stapled response cannot
         // be read back off a socket that never asked for one.
         if (wantExtended) opts.requestOCSP = true;

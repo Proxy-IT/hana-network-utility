@@ -11,7 +11,7 @@ const APP_VERSION = __APP_VERSION__;
 
 const MODULES = [
   { icon: '◎', name: 'Ping',          desc: 'Fixed and continuous ping with live RTT graph and packet loss tracking' },
-  { icon: '⊛', name: 'Multi-Ping',    desc: 'Monitor up to 5 hosts simultaneously — green when up, red when down' },
+  { icon: '⊛', name: 'Multi-Ping',    desc: 'Monitor up to 10 hosts simultaneously — green when up, red when down' },
   { icon: '⇄', name: 'TCP Ping',      desc: 'Repeated TCP-connect probing of a host:port with DNS/connect/TLS phase timing and failure classification' },
   { icon: '⊘', name: 'Port Scanner',  desc: 'TCP port scanner with common port presets and group selection' },
   { icon: '⤵', name: 'Traceroute',    desc: 'Live hop-by-hop path tracing with color-coded latency per hop' },

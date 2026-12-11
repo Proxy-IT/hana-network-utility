@@ -12,6 +12,10 @@ import {
  * reaches a root "complete".
  */
 
+// Convenience only. Production does NOT derive selfIssued from CN equality —
+// electron/sslInspect.js takes it from Node's own chain, where a self-issued
+// certificate's issuerCertificate points back at itself. Tests that care about
+// that distinction build the link literally instead of calling this.
 const link = (subjectCN, issuerCN) => ({
   subjectCN, issuerCN,
   selfIssued: !!(subjectCN && issuerCN && subjectCN === issuerCN),
@@ -29,6 +33,16 @@ describe('classifyChain', () => {
     const c = classifyChain([link('internal.db01', 'internal.db01')]);
     expect(c.kind).toBe(CHAIN_SELF_SIGNED);
     expect(c.presented).toBe(1);
+    expect(c.label).toMatch(/self-signed/i);
+  });
+
+  it('treats a self-signed certificate with no common name as self-signed', () => {
+    // Regression. selfIssued used to be inferred from subject CN == issuer CN,
+    // which is null on a certificate that carries no CN, so a self-signed
+    // appliance certificate was reported as a failed chain. Verified against a
+    // locally generated no-CN self-signed certificate over a real handshake.
+    const c = classifyChain([{ subjectCN: null, issuerCN: null, selfIssued: true }], 'DEPTH_ZERO_SELF_SIGNED_CERT');
+    expect(c.kind).toBe(CHAIN_SELF_SIGNED);
     expect(c.label).toMatch(/self-signed/i);
   });
 

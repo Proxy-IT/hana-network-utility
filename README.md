@@ -42,7 +42,7 @@ Test whether a host is reachable and measure round-trip time with precision.
 - Export results as `.txt` or `.csv`
 
 ### ⊛ Multi-Ping
-Monitor up to 5 hosts simultaneously on a single screen.
+Monitor up to 10 hosts simultaneously on a single screen.
 
 - Each host gets its own live status card — green when responding, red when down
 - Sparkline bar chart shows the last 20 ping results per host at a glance

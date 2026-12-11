@@ -17,12 +17,17 @@ export const defaultMultiPingState = {
 };
 const MAX_HISTORY = 20; // sparkline samples per host
 
+// Each host is its own continuous `ping` process in the main process, tracked by
+// slot id, so this cap is a UI decision rather than a backend limit. The card
+// grid auto-fills, so a larger number reflows without layout changes.
+const MAX_HOSTS = 10;
+
 const INSTRUCTIONS = {
   title: 'How to use Multi-Ping',
   items: [
     {
-      label: 'Add up to 5 hosts to monitor simultaneously',
-      detail: 'Enter a hostname or IP address in each slot. Click "+ Add Host" to add more slots up to a maximum of 5.',
+      label: `Add up to ${MAX_HOSTS} hosts to monitor simultaneously`,
+      detail: `Enter a hostname or IP address in each slot. Click "+ Add Host" to add more slots up to a maximum of ${MAX_HOSTS}.`,
       example: '192.168.1.1, 8.8.8.8, google.com',
     },
     {
@@ -59,7 +64,6 @@ export default function MultiPing({ state, setState }) {
   const slots   = state.slots;
   const running = state.running;
   const results = state.results;
-  const nextId  = useRef(Math.max(...state.slots.map(s => s.id), 2) + 1);
   const procsRef = useRef({});
 
   function setSlots(fn)   { setState(prev => ({ ...prev, slots:   typeof fn === 'function' ? fn(prev.slots)   : fn })); }
@@ -83,9 +87,18 @@ export default function MultiPing({ state, setState }) {
     };
   }, [setState]);
 
+  // The cap is enforced INSIDE the updater, against `prev`. Checking
+  // `slots.length` from the render closure instead lets several clicks in one
+  // React batch each read the same stale length and all append, so a fast
+  // double-click could push the list past the maximum. The id is derived from
+  // the list being updated for the same reason — a ref incremented here would
+  // also be read stale.
   function addSlot() {
-    if (slots.length >= 5) return;
-    setSlots(prev => [...prev, { id: nextId.current++, host: '' }]);
+    setSlots(prev => {
+      if (prev.length >= MAX_HOSTS) return prev;
+      const id = prev.reduce((max, slot) => Math.max(max, slot.id), 0) + 1;
+      return [...prev, { id, host: '' }];
+    });
   }
 
   function removeSlot(id) {
@@ -239,7 +252,7 @@ export default function MultiPing({ state, setState }) {
   return (
     <div style={s.wrap}>
       <h2 style={s.title}>Multi-Ping</h2>
-      <p style={s.sub}>Monitor up to 5 hosts simultaneously — see what's up and what's down at a glance</p>
+      <p style={s.sub}>Monitor up to {MAX_HOSTS} hosts simultaneously — see what's up and what's down at a glance</p>
 
       <Instructions {...INSTRUCTIONS} />
 
@@ -277,7 +290,7 @@ export default function MultiPing({ state, setState }) {
         ))}
 
         <div style={s.slotActions}>
-          {slots.length < 5 && !running && (
+          {slots.length < MAX_HOSTS && !running && (
             <button style={s.addBtn} onClick={addSlot}>+ Add Host</button>
           )}
           <div style={{ flex: 1 }} />

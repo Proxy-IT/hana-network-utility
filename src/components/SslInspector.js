@@ -165,7 +165,7 @@ export default function SslInspector() {
   const certInfo  = cert ? classifyCertExpiry(cert.daysRemaining) : null;
   const findings  = result ? buildFindings(result.extended) : [];
   const chain     = result && result.extended ? result.extended.chain || [] : [];
-  const chainInfo = chain.length ? classifyChain(chain) : null;
+  const chainInfo = chain.length ? classifyChain(chain, result.extended.authorizationError) : null;
   const reminders = cert ? countCertReminders({ certValidTo: cert.validTo }) : null;
   const sans      = cert && cert.subjectAltName
     ? cert.subjectAltName.split(/,\s*(?=[A-Za-z][A-Za-z0-9 .-]*:)/).map(s => s.trim()).filter(Boolean)
