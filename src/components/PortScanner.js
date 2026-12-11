@@ -72,6 +72,17 @@ export default function PortScanner() {
   const [errorMsg, setErrorMsg]     = useState(null);
   const totalRef = useRef(0);
 
+  // Mirrors Traceroute: leaving mid-scan stops the scan and detaches listeners,
+  // rather than leaving it running unseen in the main process. This module's
+  // state is local, so unmounting already clears the UI; only the work needs
+  // stopping.
+  useEffect(() => () => {
+    if (window.electronAPI) {
+      window.electronAPI.stopPortScan();
+      window.electronAPI.removePortScanListeners();
+    }
+  }, []);
+
   function togglePort(port) {
     setSelected(prev => {
       const next = new Set(prev);

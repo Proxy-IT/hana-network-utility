@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { intToIp, parseCidrNotation, sortSweepResults } from '../utils/subnet';
 import { exportSweepTxt, exportSweepCsv } from '../utils/export';
 import Instructions from './Instructions';
@@ -61,6 +61,20 @@ function generateFakeSweep(s, e) {
 
 export default function SubnetSweep({ state, setState }) {
   const { baseIp, start, end, cidr, mode, running, results, done, progress, displayLimit, liveOnly, sweepError } = state;
+
+  // Stop the sweep and detach listeners when the module unmounts, i.e. the user
+  // switches away mid-sweep. Without this the sweep keeps running in the main
+  // process with nothing on screen to show it — measured at 30 concurrent ping
+  // processes and still climbing after leaving. This state is held by App.js and
+  // survives the unmount, so `running` is reset explicitly too, or the module
+  // comes back claiming to be scanning.
+  useEffect(() => () => {
+    if (window.electronAPI) {
+      window.electronAPI.stopSubnetSweep();
+      window.electronAPI.removeSweepListeners();
+    }
+    setState(prev => (prev.running ? { ...prev, running: false } : prev));
+  }, [setState]);
 
   function set(patch) { setState(prev => ({ ...prev, ...patch })); }
   function setBaseIp(v)   { setState(prev => ({ ...prev, baseIp:   typeof v === 'function' ? v(prev.baseIp)   : v })); }
