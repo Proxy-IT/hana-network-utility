@@ -2,47 +2,29 @@ import { describe, it, expect } from 'vitest';
 import { parseRtt, parseTimeout, isUnreachable, isFatalError, parseSummary } from '../pingParse.js';
 
 /**
- * IMPORTANT — read before editing either file.
+ * Frozen reference for the ping parsers.
  *
- * src/components/PingTool.js has its OWN separate, hand-maintained copies of
- * parseRtt, parseTimeout, isUnreachable, isFatalError (inline), and
- * parseSummary — it does NOT import them from this pingParse.js module.
- * Same pattern as electron/main.js vs src/lib/validate.js (see
- * mainValidatorParity.test.js) and SubnetSweep.js's local parseCidr (which
- * WAS successfully extracted and unified during this same migration — see
- * src/utils/subnet.js's parseCidrNotation).
+ * This file used to exist because src/components/PingTool.js kept its own
+ * hand-maintained copies of parseRtt, parseTimeout, isUnreachable, parseSummary
+ * and an inline isFatalError, and the two sets could drift. PingTool now imports
+ * them from ../pingParse.js, so there is no second implementation left.
  *
- * Unlike the main.js case, unifying PingTool.js with this module is NOT
- * blocked by a Node-version/CJS-vs-ESM concern — both files are bundled by
- * Vite as ES modules, so importing pingParse.js into PingTool.js is exactly
- * as safe as any other component-to-component import. It was still
- * deliberately deferred in this pass because:
+ * The snapshot below is kept deliberately. It is a verbatim copy of the logic
+ * that was actually SHIPPING before the unification, so it is no longer a parity
+ * check against a living twin — it is a record of behaviour users already have.
+ * If someone later "fixes" pingParse.js in a way that changes what the shipped
+ * parsers did, these fail and say so.
  *
- *   1. PingTool.js is the most fragile file in the project — parseSummary
- *      specifically is the exact function behind the "Destination host
- *      unreachable" false-positive bug that shipped once already.
- *   2. A real semantic difference was found and fixed during this migration:
- *      PingTool.js's live parseTimeout also matches "unreachable" and
- *      "could not find host", which this module's parseTimeout originally
- *      did not. Swapping it in blindly would have silently changed which
- *      lines get flagged as timeout in the browser-preview demo path.
- *   3. Touching this file's live logic in the same pass as a dozen other
- *      changes is exactly the compounding-risk pattern that produced two
- *      real production incidents already this cycle.
+ * parseSummary matters most here. It is the function behind the historical
+ * "Destination host unreachable" false positive, where Windows answers
+ *   "Reply from 10.0.3.10: Destination host unreachable."
+ * which reads like a reply but means the target was never reached. The case is
+ * covered below and must keep failing the host rather than counting it alive.
  *
- * Every function below was verified byte-for-byte or behaviorally identical
- * against PingTool.js's live implementation via a standalone equivalence
- * script — including replaying the exact historical regression scenario
- * (all replies are router "unreachable" messages) — before this parity test
- * was written. parseRtt, isUnreachable, and isFatalError are byte-identical.
- * parseTimeout was corrected in pingParse.js to match the live (broader)
- * regex. parseSummary's logic differs in inline-regex-vs-function-call style
- * only, confirmed value-equivalent across 8 realistic outputs.
- *
- * If you're reading this because it failed: check whether PingTool.js and
- * pingParse.js have drifted apart, and either resync them or (better) do
- * the actual unification — importing this module into PingTool.js in its
- * own dedicated, carefully-tested change — and delete this file.
+ * Two differences were confirmed harmless before the swap: the snapshot tests
+ * `/unreachable/i` where the module calls isUnreachable(), whose third
+ * alternative is a bare `unreachable` and therefore matches the same strings;
+ * and the returned object lists its properties in a different order.
  */
 
 // ── Pinned snapshot of PingTool.js's current logic ──────────────────────────

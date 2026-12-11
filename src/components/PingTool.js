@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { classifyLatency } from '../utils/latency';
+import { parseRtt, parseTimeout, isUnreachable, isFatalError, parseSummary } from '../lib/pingParse';
 import { exportPingTxt, exportPingCsv } from '../utils/export';
 import Instructions from './Instructions';
 import ExportBar from './ExportBar';
@@ -64,60 +65,9 @@ export default function PingTool({ state, setState }) {
   // ── Helpers ────────────────────────────────────────────────────────────────
   function set(patch) { setState(prev => ({ ...prev, ...patch })); }
 
-  function parseRtt(line) {
-    const winMatch  = line.match(/time[<=]([\d.]+)ms/i);
-    const unixMatch = line.match(/time[<=]([\d.]+)\s*ms/i);
-    if (winMatch)       return parseFloat(winMatch[1]);
-    if (unixMatch)      return parseFloat(unixMatch[1]);
-    return null;
-  }
 
-  function parseTimeout(line) {
-    return /request timed out|no answer|100% packet loss|destination host unreachable|host unreachable|unreachable|could not find host/i.test(line);
-  }
 
-  function isUnreachable(line) {
-    return /destination host unreachable|host unreachable|unreachable/i.test(line);
-  }
 
-  function parseSummary(output) {
-    const lines   = output.split('\n');
-    const rtts    = [];
-    let unreachableCount = 0;
-    let totalCount = 0;
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (/unreachable/i.test(trimmed)) {
-        unreachableCount++;
-        totalCount++;
-        continue;
-      }
-      if (/request timed out/i.test(trimmed)) {
-        totalCount++;
-        continue;
-      }
-      const rtt = parseRtt(trimmed);
-      if (rtt !== null) {
-        rtts.push(rtt);
-        totalCount++;
-      }
-    }
-
-    // If all replies were unreachable, report 100% loss
-    let packetLoss = null;
-    if (unreachableCount > 0 && totalCount > 0) {
-      packetLoss = parseFloat(((unreachableCount / totalCount) * 100).toFixed(1));
-    } else {
-      const lossMatch = output.match(/([\d.]+)%\s*packet loss/i) || output.match(/\(([\d.]+)%\s*loss\)/i);
-      if (lossMatch) packetLoss = parseFloat(lossMatch[1]);
-    }
-
-    const min = rtts.length ? Math.min(...rtts) : null;
-    const max = rtts.length ? Math.max(...rtts) : null;
-    const avg = rtts.length ? parseFloat((rtts.reduce((a, b) => a + b, 0) / rtts.length).toFixed(2)) : null;
-    return { min, max, avg, packetLoss, rtts, allUnreachable: unreachableCount > 0 && rtts.length === 0 };
-  }
 
   // ── Fixed ping (streaming) ─────────────────────────────────────────────────
   function runPing() {
@@ -173,8 +123,7 @@ export default function PingTool({ state, setState }) {
       if (notice) { setState(prev => ({ ...prev, noticeMsg: notice })); return; }
       if (!line || !line.trim()) return;
       // Detect Windows/Mac DNS failure messages — route to error banner not results
-      const isFatalError = /could not find host|unknown host|name or service not known|cannot resolve|bad address/i.test(line);
-      if (isFatalError) {
+      if (isFatalError(line)) {
         setState(prev => ({ ...prev, running: false, errorMsg: line.trim() }));
         window.electronAPI.removePingListeners();
         return;
