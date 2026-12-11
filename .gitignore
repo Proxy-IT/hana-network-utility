@@ -8,3 +8,6 @@ coverage/
 .claude/
 # dev-only auto-update test config (points updater at the real GitHub feed)
 dev-app-update.yml
+
+# UI snapshot captures (written outside the project; belt-and-braces)
+.ui-snapshots/

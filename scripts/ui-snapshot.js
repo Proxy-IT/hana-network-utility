@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+/**
+ * Hana — UI snapshot / compare
+ *
+ * The test suite covers parsers, validators and arithmetic. None of it renders
+ * anything, so a styling change cannot fail a test — which is a problem for the
+ * 2.0 CSS extraction, where every component's styling is rewritten and the only
+ * evidence of a regression is pixels.
+ *
+ * This captures each module from the REAL Electron app and byte-compares a later
+ * capture against it. A non-zero difference is either an intended visual change
+ * or a regression; either way it is visible instead of silent.
+ *
+ * Determinism matters more than coverage here, so only EMPTY module states are
+ * captured: no probe has run, so there are no random demo values, no timings and
+ * no timestamps. That still exercises nearly all of the styling — every control,
+ * card, label, badge, heading and placeholder.
+ *
+ * Usage (dev server must already be running on :5173):
+ *   npm run snapshot -- --out baseline
+ *   npm run snapshot -- --out after
+ *   npm run snapshot -- --compare baseline after
+ */
+
+const { app, BrowserWindow, nativeImage } = require('electron');
+const fs   = require('fs');
+const path = require('path');
+
+const ROOT  = path.join(__dirname, '..');
+// Snapshots and the Electron profile live OUTSIDE the project. Chromium keeps a
+// locked Cookies file in its profile, and Vite's watcher dies with EBUSY the
+// moment one appears under the project root, taking the dev server down
+// mid-capture. Writing PNGs into the watched tree would also trigger reloads
+// while shots are being taken. Override with HANA_SNAPSHOT_DIR.
+const SHOTS = process.env.HANA_SNAPSHOT_DIR
+  || path.join(require('os').tmpdir(), 'hana-ui-snapshots');
+
+const args    = process.argv.slice(2);
+const argOf   = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+const outName = argOf('--out');
+const cmpPair = args.indexOf('--compare') >= 0 ? [args[args.indexOf('--compare') + 1], args[args.indexOf('--compare') + 2]] : null;
+
+const MODULES = [
+  'Ping', 'Multi-Ping', 'TCP Ping', 'Traceroute', 'Port Scanner', 'Subnet Sweep',
+  'DNS Lookup', 'SSL Inspector', 'IP Info', 'Subnet Calc', 'Latency Guide', "Hana's Favs",
+];
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const js = (wc, code) => wc.executeJavaScript(`(() => { ${code} })()`);
+
+async function waitFor(wc, expr, timeout = 25000) {
+  const t = Date.now();
+  while (Date.now() - t < timeout) {
+    if (await wc.executeJavaScript(expr).catch(() => false)) return true;
+    await sleep(200);
+  }
+  throw new Error('timed out waiting for: ' + expr);
+}
+
+// ── compare mode: no Electron window needed beyond nativeImage ────────────────
+function compare(aName, bName) {
+  const aDir = path.join(SHOTS, aName), bDir = path.join(SHOTS, bName);
+  for (const d of [aDir, bDir]) {
+    if (!fs.existsSync(d)) { console.error(`missing snapshot set: ${d}`); process.exit(2); }
+  }
+  const names = fs.readdirSync(aDir).filter(f => f.endsWith('.png'));
+  let changed = 0, missing = 0;
+
+  console.log(`Comparing ${aName} -> ${bName}\n` + '─'.repeat(60));
+  for (const n of names) {
+    const bPath = path.join(bDir, n);
+    if (!fs.existsSync(bPath)) { console.log(`  ?  ${n.padEnd(26)} missing in ${bName}`); missing++; continue; }
+    const a = nativeImage.createFromPath(path.join(aDir, n)).toBitmap();
+    const b = nativeImage.createFromPath(bPath).toBitmap();
+    if (a.length !== b.length) { console.log(`  ✗  ${n.padEnd(26)} size differs`); changed++; continue; }
+    let diff = 0;
+    for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i+1] !== b[i+1] || a[i+2] !== b[i+2]) diff++;
+    if (diff === 0) console.log(`  ✓  ${n.padEnd(26)} identical`);
+    else {
+      const pct = (diff / (a.length / 4) * 100).toFixed(2);
+      console.log(`  ✗  ${n.padEnd(26)} ${diff} px differ (${pct}%)`);
+      changed++;
+    }
+  }
+  console.log('─'.repeat(60));
+  console.log(changed === 0 && missing === 0 ? 'IDENTICAL' : `${changed} changed, ${missing} missing`);
+  process.exit(changed || missing ? 1 : 0);
+}
+
+if (cmpPair) { app.whenReady().then(() => compare(cmpPair[0], cmpPair[1])); }
+else if (!outName) { console.error('need --out <name> or --compare <a> <b>'); process.exit(2); }
+else {
+  app.commandLine.appendSwitch('force-device-scale-factor', '1');
+  app.setPath('userData', path.join(SHOTS, '.profile'));
+  require(path.join(ROOT, 'electron', 'main.js'));
+
+  app.whenReady().then(async () => {
+    const outDir = path.join(SHOTS, outName);
+    fs.rmSync(outDir, { recursive: true, force: true });
+    fs.mkdirSync(outDir, { recursive: true });
+
+    await sleep(900);
+    const win = BrowserWindow.getAllWindows()[0];
+    const wc  = win.webContents;
+    win.setContentSize(1280, 900);
+
+    // Load the dev server by its explicit address. Vite binds 127.0.0.1 while
+    // Chromium resolves "localhost" to ::1 first, so main.js's own URL refuses
+    // the connection here even though the server is up.
+    const DEV_URL = process.env.HANA_DEV_URL || 'http://127.0.0.1:5173/';
+    try {
+      await wc.loadURL(DEV_URL);
+    } catch (e) {
+      console.error(`\nCannot reach the dev server at ${DEV_URL} — start it first (npm run dev).\n${e.message}`);
+      app.exit(2);
+      return;
+    }
+    await waitFor(wc, `document.readyState === 'complete' && !!document.querySelector('button')`);
+
+    await js(wc, `localStorage.setItem('hana_terms_accepted_v1', 'true');`);
+    await wc.loadURL(DEV_URL);
+    await waitFor(wc, `[...document.querySelectorAll('button')].some(b => b.textContent.includes('SSL Inspector'))`);
+    await sleep(1200);
+
+    for (const label of MODULES) {
+      await js(wc, `
+        const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes(${JSON.stringify(label)}));
+        if (b) b.click();
+        const m = document.querySelector('main'); if (m) m.scrollTop = 0;`);
+      await sleep(650);
+      const img = await wc.capturePage();
+      const file = label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+      fs.writeFileSync(path.join(outDir, file), img.toPNG());
+      console.log('captured', file);
+    }
+    console.log(`\n${MODULES.length} snapshots -> ${outDir}`);
+    app.exit(0);
+  });
+}

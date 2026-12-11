@@ -16,6 +16,7 @@
     "check:ipc": "node scripts/check-ipc-contract.js",
     "check:patterns": "node scripts/check-patterns.js",
     "check:tls": "node scripts/check-tls-live.js",
+    "snapshot": "electron scripts/ui-snapshot.js",
     "preflight": "npm run check:ipc && npm run check:patterns && npm run test",
     "audit:before": "npm audit > audit-before.txt 2>&1",
     "audit:after": "npm audit > audit-after.txt 2>&1",
