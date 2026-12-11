@@ -15,6 +15,10 @@ const dns = require('dns');
 const net = require('net');
 const tls = require('tls');
 
+// Shared with the renderer rather than hand-copied; see the note in main.js on
+// why requiring an ES module from here is now safe.
+const { classifyTcpError } = require('../src/lib/tcpPingClassify.js');
+
 const SSL_INSPECT_TIMEOUT_MS = 10000;
 
 // Trust anchors for the "is this trusted" finding.
@@ -64,13 +68,6 @@ function capSanString(raw) {
   return san;
 }
 
-function classifyTcpError(err) {
-  const code = err && err.code;
-  if (code === 'ECONNREFUSED') return 'refused';
-  if (code === 'ECONNRESET')   return 'reset';
-  if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'EHOSTDOWN') return 'unreachable';
-  return 'error';
-}
 
 // Walks the issuerCertificate links that getPeerCertificate(true) returns.
 // Three termination guards, all load-bearing:

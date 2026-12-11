@@ -145,6 +145,31 @@ const isWin = process.platform === 'win32';
 // and to say what actually went wrong.
 // Name-resolution watchdog. Lives in its own module so it can be unit tested
 // under plain Node; main.js supplies the IP-literal test.
+// Validation and adapter parsing come from src/lib, which the renderer also
+// imports — one implementation, not two. main.js previously kept hand-copied
+// twins of all nine of these, pinned by a parity test, because require()-ing an
+// ES module from CommonJS was unverified on the Node version this project was
+// migrating away from.
+//
+// That is settled: Node 24.17 ships in Electron 42, require(esm) works, and it
+// works from inside the packaged asar — verified against a real archive, since
+// asar is a virtual filesystem and was the part most likely to break. src/lib is
+// now included in the packaged files for exactly this reason.
+//
+// The lib reports WHY something is invalid; main.js's handlers only need to know
+// whether it is. These adapters keep every call site unchanged, so unification
+// did not become a rewrite of nine handlers' validation paths.
+const libValidate = require('../src/lib/validate.js');
+const libIface    = require('../src/lib/networkInterfaceParse.js');
+
+const isValidHost           = (host) => libValidate.validateHost(host) === null;
+const isValidIpv4           = libValidate.isValidIpv4;
+const isValidIpv6           = libValidate.isValidIpv6;
+const isValidPort           = (port) => libValidate.validatePorts([port]).ok;
+const isValidTcpPingTimeout = (ms)   => libValidate.validateTcpPingTimeout(ms) === null;
+const parseWindowsAdapterJson = libIface.parseWindowsAdapterJson;
+const parseMacHardwarePorts   = libIface.parseMacHardwarePorts;
+
 const theme = require('./theme');
 const { armResolveWatchdog } = require('./resolveWatchdog');
 const armResolve = (host, onStall) =>
@@ -505,40 +530,12 @@ ipcMain.on('subnet-sweep-start', (event, { baseIp, start, end }) => {
 });
 
 // ── INPUT VALIDATION HELPERS ─────────────────────────────────────────────────
-function isValidHost(host) {
-  if (!host || typeof host !== 'string') return false;
-  const trimmed = host.trim();
-  if (trimmed.length === 0 || trimmed.length > 253) return false;
-  // Block shell metacharacters and characters invalid in hostnames/IPs
-  if (/[;&|`$<>\(\)\[\]{}'"\\@!#%^*=+,~]/.test(trimmed)) return false;
-  // Must contain only valid hostname/IP characters
-  if (!/^[a-zA-Z0-9._:\-]+$/.test(trimmed)) return false;
-  return true;
-}
 
-function isValidIpv4(ip) {
-  if (!ip || typeof ip !== 'string') return false;
-  const parts = ip.trim().split('.');
-  if (parts.length !== 4) return false;
-  return parts.every(p => /^\d{1,3}$/.test(p) && parseInt(p, 10) <= 255);
-}
 
-function isValidIpv6(ip) {
-  if (!ip || typeof ip !== 'string') return false;
-  return /^[0-9a-fA-F:]+$/.test(ip.trim()) && ip.includes(':');
-}
 
 // Single-port bounds check, shared by Port Scanner (per-element, after
 // normalizing its ports array) and TCP Ping (single port field).
-function isValidPort(port) {
-  const n = parseInt(port, 10);
-  return !isNaN(n) && n >= 1 && n <= 65535;
-}
 
-function isValidTcpPingTimeout(ms) {
-  const n = parseInt(ms, 10);
-  return !isNaN(n) && n >= 200 && n <= 10000;
-}
 
 const VALID_DNS_TYPES = new Set(['A','AAAA','CNAME','MX','TXT','NS','PTR','ALL']);
 
@@ -579,46 +576,6 @@ ipcMain.handle('get-system-info', async () => ({
 // src/lib/__tests__/mainValidatorParity.test.js for why main.js doesn't
 // require() the ESM lib files directly (CommonJS/ESM boundary; deliberately
 // deferred unification). Keep them in sync.
-function classifyWindowsMedia(physicalMediaType, mediaType) {
-  const phys = (physicalMediaType || '').trim();
-  if (phys === '802.3') return 'wired';
-  if (phys === 'Native 802.11' || phys === 'Wireless LAN') return 'wifi';
-
-  // PhysicalMediaType is "Unspecified" on plenty of real adapters — VirtIO,
-  // Hyper-V and VMware NICs among them — which left an ordinary Ethernet
-  // interface labelled "Other" and defeated the default-to-wired selection.
-  // MediaType still reports 802.3 for those, so it is consulted second.
-  const media = (mediaType || '').trim();
-  if (media === '802.3') return 'wired';
-  if (media === 'Native 802.11' || media === 'Wireless LAN') return 'wifi';
-
-  return 'other';
-}
-function parseWindowsAdapterJson(jsonText) {
-  if (!jsonText || !jsonText.trim()) return [];
-  const parsed = JSON.parse(jsonText);
-  const list = Array.isArray(parsed) ? parsed : (parsed ? [parsed] : []);
-  return list.map(a => ({ name: a.Name, type: classifyWindowsMedia(a.PhysicalMediaType, a.MediaType) }));
-}
-function classifyMacHardwarePort(hardwarePortName) {
-  const v = hardwarePortName || '';
-  if (/Wi-Fi/i.test(v)) return 'wifi';
-  if (/Ethernet/i.test(v)) return 'wired';
-  return 'other';
-}
-function parseMacHardwarePorts(rawText) {
-  if (!rawText || !rawText.trim()) return [];
-  const results = [];
-  const blocks = rawText.split(/\r?\n\r?\n/);
-  for (const block of blocks) {
-    const portMatch   = block.match(/^Hardware Port:\s*(.+)$/m);
-    const deviceMatch = block.match(/^Device:\s*(.+)$/m);
-    if (portMatch && deviceMatch) {
-      results.push({ name: deviceMatch[1].trim(), type: classifyMacHardwarePort(portMatch[1].trim()) });
-    }
-  }
-  return results;
-}
 
 ipcMain.handle('get-local-interfaces', async () => {
   const rawIfaces = os.networkInterfaces();
@@ -984,11 +941,8 @@ ipcMain.on('subnet-sweep-list-start', (event, { ips }) => {
 // targets ONE endpoint repeatedly, so it's a serial loop — one attempt in
 // flight at a time, next attempt scheduled once the current one settles.
 //
-// classifyTcpError below is a hand-copied, parity-tested twin of
-// src/lib/tcpPingClassify.js's classifyTcpError — see
-// src/lib/__tests__/mainValidatorParity.test.js for why main.js doesn't
-// require() the ESM lib files directly (CommonJS/ESM boundary; deliberately
-// deferred unification). Keep the two in sync.
+// classifyTcpError comes from src/lib/tcpPingClassify.js via sslInspect.js —
+// one implementation shared with the renderer, no hand-copied twin.
 
 let tcpPingActive     = false;
 let tcpPingTimer      = null;
